@@ -1,0 +1,323 @@
+/* SUIKO 시연판 — 서버 대신 가짜 응답을 돌려주는 층.
+   실제 SUIKO 화면(index.html)은 그대로 두고, /api/* 요청만 여기서 가로채 가상 자료(fixtures.js)로 답한다.
+   바꾼 내용은 이 브라우저 탭 안에서만 유지되고, 새로고침하면 처음 상태로 돌아간다. */
+(() => {
+  'use strict';
+  const FX = JSON.parse(JSON.stringify(window.DEMO_FX || {}));
+  const S = FX;                                  // 시연 중 바뀌는 상태
+  const realFetch = window.fetch.bind(window);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const now = () => new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const iso = (d = now()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const ymd = (d = now()) => iso(d).slice(0, 10);
+  const rid = () => Math.random().toString(16).slice(2, 10);
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+  const toast = t => { try { window.capToast ? window.capToast(t) : console.log(t); } catch { console.log(t); } };
+
+  // ── 날짜를 '오늘' 기준으로 옮기기: 자료를 뽑은 날과 보는 날이 달라도 달력·D-day 가 자연스럽게 ──
+  const BASE_DAY = (S.work && S.work.today) || ymd();
+  const shift = Math.round((new Date(ymd() + 'T00:00') - new Date(BASE_DAY + 'T00:00')) / 864e5);
+  const mv = s => { if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s) || !shift) return s; const d = new Date(s.slice(0, 10) + 'T00:00'); d.setDate(d.getDate() + shift); return ymd(d) + s.slice(10); };
+  if (S.work && shift) {
+    S.work.today = ymd();
+    for (const e of S.work.events || []) { e.start = mv(e.start); e.end = mv(e.end); }
+    for (const t of S.work.tasks || []) { t.due = mv(t.due); t.doneAt = mv(t.doneAt); t.created = mv(t.created); }
+  }
+
+  // ── 대화(채팅) 시나리오 ──
+  const SCN = [
+    { m: /실습비|멘토비|지출|현황 엑셀|10차|서류 검토/, title: '10차 실습비 서류 검토하고 현황 엑셀에 기입해 줘',
+      steps: ['지침 파일(캡스톤디자인.md) 읽는 중', '05. 실습비 › 접수(미지출) 폴더의 PDF 12개 읽는 중', '영수증·카드전표·회의록 대조 중', '현황 엑셀 실습비 시트에 기입 중', '지출결의 묶음 PDF 만드는 중'],
+      a: `대표님, 10차 실습비 서류 검토와 현황 엑셀 기입을 마쳤습니다.
+
+**결과**
+| 학과 | 교과목 | 팀 | 금액 |
+|---|---|---|---|
+| 식품영양학과 | 캡스톤디자인 II | 4팀 | 279,940원 |
+| 유아교육과 | 아동권리와 복지 | 8팀 | 441,700원 |
+| **합계** | | | **721,640원** |
+
+**확인이 필요한 2건**
+1. 식품영양 4팀 11/24 식재료 49,900원 — 거래명세표만 있고 **카드전표가 없습니다.** 학과에 카드전표를 요청해야 합니다.
+2. 유아교육 '새싹팀' 11/16 회의록 참석자 1명이 지급청구서 명단과 다릅니다.
+
+**만든 파일**
+- \`26-2 실습비 지출 현황.xlsx\` 실습비 시트 75~82행 기입 (원본은 _백업 폴더에 보관)
+- \`2026-2학기 캡스톤디자인 10차 실습비 지출.pdf\` (지출결의 묶음, 34쪽)
+
+대표님이 하실 일: 위 2건만 학과에 요청하시면 결재 올릴 수 있습니다.` },
+    { m: /휴학|복학|군|입대|학칙|세칙|제적|자퇴/, title: '휴학 중 군입대하면 학칙상 어떻게 처리돼?',
+      steps: ['학칙·학칙 시행세칙 전문에서 관련 조항 찾는 중', '조항 대조 중'],
+      a: `결론부터 말씀드리면 **휴학 중 입대하면 '입대휴학'으로 바꿔 처리**하고, 일반휴학 기간은 통산 휴학 한도에서 빠집니다.
+
+**근거 (시연판 예시 조문)**
+- 학칙 제31조(휴학) ② — 병역 의무를 위한 입대휴학은 복무 기간 전부를 휴학 기간으로 하며 통산 휴학 기간에 넣지 않는다.
+- 시행세칙 제12조 — 휴학 중 입대한 경우 입영통지서 사본을 내면 입대일부터 입대휴학으로 바꾼다.
+
+**처리 순서**
+1. 학생이 입영통지서 사본 제출
+2. 학사시스템에서 휴학 종류를 '입대휴학'으로 변경 (변경일 = 입대일)
+3. 전역 뒤 1년 안에 복학 신청 안내
+
+※ 시연판에서는 가상의 조문으로 답합니다. 실제 SUIKO는 학교 규정 전문을 근거로 조항 번호를 짚어 답합니다.` },
+    { m: /일정|할 일|마감|다음 주|이번 주|오늘/, title: '다음 주 일정이랑 마감되는 할 일 정리해 줘',
+      steps: ['업무보드 달력·체크리스트 읽는 중'],
+      a: `대표님, 앞으로 7일 안에 챙길 것입니다.
+
+**학사일정**
+- 기말고사 기간 진행 중 (이번 주 금요일까지)
+- 동계 계절학기 수강신청 (다음 주 월~수)
+
+**마감되는 할 일**
+- [ ] 재입학 신청 안내 공지·서식 점검 — D-5
+- [ ] 캡스톤 과제결과보고서 제출 현황 학과 회신 — D-3
+- [ ] 10차 실습비 지출결의 결재 상신 — D-2
+
+가장 급한 건 **10차 실습비 결재 상신**입니다. 서류 보완 2건이 남아 있어 오늘 학과에 요청하시는 것을 추천합니다.` },
+  ];
+  const DEFAULT_A = q => `시연판이라 정해진 예시에만 답합니다.
+
+아래처럼 물어보시면 실제 SUIKO가 일하는 모습을 볼 수 있습니다.
+- **"10차 실습비 서류 검토하고 현황 엑셀에 기입해 줘"** — 서류 읽기·대조·엑셀 기입·PDF 묶음
+- **"휴학 중 군입대하면 학칙상 어떻게 처리돼?"** — 규정 근거 인용 답변
+- **"다음 주 일정이랑 마감되는 할 일 정리해 줘"** — 달력·체크리스트 요약
+
+실제 SUIKO는 Claude Code 로 이 PC의 파일·엑셀·메일·브라우저를 직접 다루며 일을 끝까지 처리합니다.${q ? `\n\n(보내신 말: "${q.slice(0, 60)}")` : ''}`;
+
+  const CONVS = {};
+  const t0 = new Date(Date.now() - 3 * 3600e3);
+  (S.conversations || []).forEach((c, i) => {
+    const sc = SCN[i] || SCN[0], ts = iso(new Date(t0.getTime() + i * 1800e3));
+    c.updated = ts; c.running = false;
+    CONVS[c.id] = { id: c.id, title: c.title, created: ts, updated: ts, running: false,
+      messages: [{ role: 'user', text: sc.title, ts, files: [], device: '컴퓨터' }, { role: 'ai', text: sc.a, ts, files: [] }] };
+  });
+  let chatAbort = null;
+  function chatStream(body) {
+    const text = (body.text || '').trim();
+    let id = body.conversation_id;
+    if (!id || !CONVS[id]) {
+      id = 'demo-' + rid();
+      CONVS[id] = { id, title: text.slice(0, 40) || '새 대화', created: iso(), updated: iso(), running: true, messages: [] };
+      S.conversations.unshift({ id, title: CONVS[id].title, updated: iso(), count: 0, running: true });
+    }
+    const conv = CONVS[id];
+    conv.messages.push({ role: 'user', text, ts: iso(), files: body.files || [], device: '컴퓨터' });
+    const sc = SCN.find(s => s.m.test(text));
+    const answer = sc ? sc.a : DEFAULT_A(text), steps = sc ? sc.steps : ['요청 읽는 중'];
+    const enc = new TextEncoder();
+    let stopped = false; chatAbort = () => { stopped = true; };
+    const stream = new ReadableStream({
+      async start(ctl) {
+        const put = o => ctl.enqueue(enc.encode(JSON.stringify(o) + '\n'));
+        put({ t: 'meta', conversation_id: id, title: conv.title });
+        for (const s of steps) { if (stopped) break; put({ t: 'status', text: s }); await sleep(700 + Math.random() * 500); }
+        let out = '';
+        for (let i = 0; i < answer.length && !stopped;) {
+          const n = 3 + Math.floor(Math.random() * 6), piece = answer.slice(i, i + n); i += n; out += piece;
+          put({ t: 'delta', text: piece }); await sleep(18 + Math.random() * 25);
+        }
+        if (stopped) out += '\n\n(중지됨)';
+        put({ t: 'done', text: out });
+        conv.messages.push({ role: 'ai', text: out, ts: iso(), files: [] });
+        conv.updated = iso(); conv.running = false;
+        const li = S.conversations.find(c => c.id === id); if (li) { li.updated = conv.updated; li.running = false; li.count = conv.messages.length; }
+        ctl.close();
+      },
+    });
+    return new Response(stream, { status: 200, headers: { 'Content-Type': 'application/x-ndjson' } });
+  }
+
+  // ── 서류 자동 정리(지출 서류·결과보고서) 흉내 ──
+  const courseList = () => (S['capstone/courses'] || []).flatMap(g => g.courses.map(c => ({ ...c, dept: g.dept })));
+  function guessCourse(name) {
+    const n = name.replace(/\s/g, '');
+    const cs = courseList();
+    let best = null, sc = 0;
+    for (const c of cs) {
+      let s = 0;
+      if (n.includes(c.prof)) s += 4;
+      if (n.includes(c.dept.replace('학과', '').replace('학부', ''))) s += 2;
+      const core = c.name.replace(/\(.*?\)|캡스톤\s*디자인|[\sⅠⅡIV]+/g, '');
+      if (core.length >= 2 && n.includes(core.slice(0, 4))) s += 4;
+      if (s > sc) { sc = s; best = c; }
+    }
+    return sc >= 2 ? best : null;
+  }
+  function simulateSort(key, file, report) {
+    const box = S[key];
+    const it = { id: rid(), name: file, state: 'reading', at: iso() };
+    box.items.unshift(it); box.busy = true;
+    (async () => {
+      await sleep(1600);
+      const c = guessCourse(file);
+      if (!c) { it.state = 'ai'; await sleep(2200); }
+      const pick = c || courseList()[Math.floor(Math.random() * courseList().length)];
+      const ok = c || Math.random() < 0.6;
+      if (ok) {
+        Object.assign(it, { state: 'done', dept: pick.dept, course: pick.name, prof: pick.prof, cid: pick.id,
+          how: c ? (report ? '본문 확인' : '규칙 일치') : 'AI 판독', why: c ? '교수·교과목·학과' : '쪽 그림의 교과목명·팀명',
+          folder: `${pick.dept}\\${pick.name}_${pick.prof}` + (report ? '' : '\\접수(미지출)') });
+        if (!report) Object.assign(it, { kind: /멘토|전문가/.test(file) ? '멘토비' : '실습비', team: (file.match(/\d+\s*[팀조]/) || ['1팀'])[0] });
+        if (report) { const f = (S['capstone/report/folders'] || []).flatMap(g => g.courses).find(x => x.id === pick.id); if (f) f.n = (f.n || 0) + 1; }
+      } else Object.assign(it, { state: 'check', why: '학과·수업을 알아내지 못했습니다' });
+      box.busy = box.items.some(x => ['reading', 'ai', 'waiting'].includes(x.state));
+    })();
+    return it;
+  }
+  function assign(key, id, cid, report) {
+    const it = S[key].items.find(x => x.id === id), c = courseList().find(x => x.id === cid);
+    if (!it || !c) throw new Error('항목을 찾지 못했습니다');
+    Object.assign(it, { state: 'done', dept: c.dept, course: c.name, prof: c.prof, cid, how: '직접 지정', why: '', folder: `${c.dept}\\${c.name}_${c.prof}` + (report ? '' : '\\접수(미지출)') });
+    return it;
+  }
+
+  // ── 캡스톤 업무 진행(현황 엑셀 기입) 흉내 ──
+  let jobTimer = null;
+  function startJob(body) {
+    const base = S['capstone/job'] && S['capstone/job'].result ? S['capstone/job'] : null;
+    const stages = (S.capstone && S.capstone.stages) || ['지침·현황 확인', '서류 읽기', '금액 대조', '현황 엑셀 기입', '지출결의 PDF', '검토 메모', '마무리 정리'];
+    const job = { id: rid(), state: 'running', stage: 1, stage_text: stages[0], detail: '', started: iso(), ts: Date.now() / 1000,
+      round: (body && body.round) || (base && base.round) || '시연', depts: (base && base.depts) || [], label: (base && base.label) || '시연 실행',
+      items: (base && base.items) || [], files: (base && base.files) || [], result: null, error: null };
+    S['capstone/job'] = job;
+    clearInterval(jobTimer);
+    jobTimer = setInterval(() => {
+      if (job.stage < stages.length) { job.stage++; job.stage_text = stages[job.stage - 1]; job.detail = '시연판 — 가상 서류로 진행 중'; }
+      else { job.state = 'done'; job.stage_text = '모든 업무를 마쳤습니다'; job.ended = iso(); job.result = base ? base.result : { summary: '시연 완료' }; clearInterval(jobTimer); }
+    }, 1700);
+    return job;
+  }
+
+  // ── 업무보드 체크리스트 ──
+  function taskAction(b) {
+    const T = S.work.tasks;
+    const t = T.find(x => x.id === b.id);
+    if (b.action === 'add') T.unshift({ id: rid(), area: b.area || 'hak', title: b.title, due: b.due || '', sug: 0, note: '', repeat: b.repeat || '', done: false, doneAt: '', created: ymd() });
+    else if (b.action === 'toggle' && t) { t.done = !t.done; t.doneAt = t.done ? ymd() : ''; }
+    else if (b.action === 'update' && t) Object.assign(t, { title: b.title, due: b.due, area: b.area, note: b.note });
+    else if (b.action === 'delete' && t) T.splice(T.indexOf(t), 1);
+    else if (b.action === 'ack' && t) t.ack = ymd();
+    return { ok: true, tasks: T };
+  }
+
+  // ── 학칙 검색 (미리 받아 둔 결과에서) ──
+  function rules(q, law) {
+    const hit = S.rules[`${q}|${law}`];
+    if (hit) return hit;
+    const pool = new Map();
+    for (const r of Object.values(S.rules)) for (const x of r.results || []) pool.set(x.law + x.no, x);
+    const key = q.replace(/\s/g, '');
+    const res = [...pool.values()].filter(x => (!law || x.law === law) && (x.text || '').replace(/\s/g, '').includes(key));
+    return { total: res.length, results: res.slice(0, 30).map(x => ({ ...x, snippet: x.snippet || (x.text || '').slice(0, 160) })) };
+  }
+
+  // ── 길잡이 ──
+  async function route(method, u, body) {
+    const p = u.pathname, q = k => u.searchParams.get(k) || '';
+    if (method === 'GET') {
+      if (p === '/api/conversations') return json(S.conversations);
+      if (p.startsWith('/api/conversations/')) { const c = CONVS[p.split('/').pop()]; return c ? json(c) : json({ error: 'not found' }, 404); }
+      if (p === '/api/dashboard') { const d = S.dashboard; for (const k of ['market', 'news', 'weather', 'mail']) if (d[k]) d[k].updated = iso(); return json(d); }
+      if (p === '/api/usage') return json({ ...S.usage, now: Date.now() / 1000 });
+      if (p === '/api/capstone/pdfs') return json(S.pdfs[q('dept')] || []);
+      if (p === '/api/capstone/approval') return json(S.approval[q('round')] || { error: '시연판에는 이 회차 문구가 없습니다' });
+      if (p === '/api/capstone/report/export') return json(S['capstone/report/export']);
+      if (p === '/api/work/rules') return json(rules(q('q'), q('law')));
+      if (p === '/api/work/ask') {
+        const a = S.ask[q('q')];
+        return json(a || { q: q('q'), answer: '시연판에서는 아래 예시 질문(졸업유예·휴학 신청·기말고사·다음 주)만 답합니다. 실제 SUIKO는 달력·체크리스트에서 찾고, 없으면 AI가 학사일정만 보고 짧게 답합니다.', items: [], how: '시연판' });
+      }
+      const key = p.replace(/^\/api\//, '');
+      if (key in S) return json(S[key]);
+      return json({ error: '시연판에서 지원하지 않는 기능입니다' }, 404);
+    }
+    if (method === 'DELETE' && p.startsWith('/api/conversations/')) {
+      const id = p.split('/').pop(); delete CONVS[id]; S.conversations = S.conversations.filter(c => c.id !== id); return json({ ok: true });
+    }
+    // POST
+    if (p === '/api/chat') return chatStream(body || {});
+    if (p === '/api/stop') { chatAbort && chatAbort(); return json({ ok: true }); }
+    if (p === '/api/login') return json({ ok: true });
+    if (p === '/api/upload') { const name = q('name') || 'file'; return json({ name, path: 'demo/' + name, url: '' }); }
+    if (p === '/api/capstone/sort/upload') return json({ ok: true, item: simulateSort('capstone/sort', q('name'), false) });
+    if (p === '/api/capstone/report/upload') return json({ ok: true, item: simulateSort('capstone/report', q('name'), true) });
+    if (p === '/api/capstone/upload') return json({ ok: true, name: q('name'), saved: q('name') });
+    if (p === '/api/capstone/sort/assign') return json({ ok: true, item: assign('capstone/sort', String(body.id), String(body.cid), false) });
+    if (p === '/api/capstone/report/assign') return json({ ok: true, item: assign('capstone/report', String(body.id), String(body.cid), true) });
+    if (p === '/api/capstone/sort/dismiss' || p === '/api/capstone/report/dismiss') {
+      const k = p.includes('sort') ? 'capstone/sort' : 'capstone/report'; S[k].items = S[k].items.filter(x => x.id !== String(body.id)); return json({ ok: true });
+    }
+    if (p === '/api/capstone/sort/reveal' || p === '/api/capstone/pending/reveal') { toast('시연판에서는 실제 폴더를 열지 않습니다'); return json({ ok: true, found: true, path: '' }); }
+    if (p === '/api/capstone/report/export') return xlsxDemo();
+    if (p === '/api/capstone/job' || p === '/api/capstone/sync') return json(startJob(body));
+    if (p === '/api/capstone/stop') { clearInterval(jobTimer); if (S['capstone/job']) { S['capstone/job'].state = 'error'; S['capstone/job'].error = '중지됨'; } return json({ ok: true }); }
+    if (p === '/api/capstone/status') { const e = (S.capstone.ledger || []).find(x => x.id === body.id); if (e) { e.status = body.status; e.status_at = iso().slice(0, 16); } return json({ ok: true }); }
+    if (p === '/api/capstone/resolve') { const r = S.capstone.review || [], i = r.findIndex(x => x.id === body.id); if (i >= 0) { const [x] = r.splice(i, 1); (S.capstone.done = S.capstone.done || []).unshift({ ...x, done_at: iso().slice(0, 16) }); } return json({ ok: true }); }
+    if (p === '/api/capstone/delete') { const L = S.capstone.ledger || [], i = L.findIndex(x => x.id === body.id); if (i >= 0) { const [x] = L.splice(i, 1); (S.capstone.trash = S.capstone.trash || []).unshift({ ...x, deleted_at: iso().slice(0, 16) }); } return json({ ok: true }); }
+    if (p === '/api/capstone/restore') { const T = S.capstone.trash || [], i = T.findIndex(x => x.id === body.id); if (i >= 0) { const [x] = T.splice(i, 1); S.capstone.ledger.push(x); } return json({ ok: true }); }
+    if (p === '/api/capstone/entry') { const L = S.capstone.ledger || []; let e = L.find(x => x.id === body.id); if (!e) { e = { id: rid(), created: iso().slice(0, 16), history: [] }; L.push(e); } Object.assign(e, body, { updated: iso().slice(0, 16) }); return json({ ok: true, entry: e }); }
+    if (p.startsWith('/api/capstone/')) return json({ ok: true });
+    if (p === '/api/work/task') return json(taskAction(body || {}));
+    if (p === '/api/work/notices/check') { const n = S.work.notices; n.checked = iso().slice(0, 16); n.busy = false; return json({ ok: true, notices: n }); }
+    if (p === '/api/work/rules/refresh') return json({ ok: true, rules: S.work.rules });
+    if (p === '/api/skillrank') return json({ ok: true, ...S.skillrank });
+    if (p === '/api/backup') { toast('시연판 — 백업은 실제로 하지 않습니다'); return json({ ok: true }); }
+    if (p === '/api/chrome-debug') { S['chrome-debug'].on = !!(body && body.on); return json({ ...S['chrome-debug'], msg: '시연판 — 실제 크롬은 건드리지 않습니다' }); }
+    if (p === '/api/offwork') return json({ ok: true, after: 10 });
+    if (p === '/api/home-update') return json({ ok: false, msg: '시연판에서는 쓰지 않습니다' });
+    return json({ ok: true });
+  }
+
+  // 제출 현황 엑셀: 실제는 학교 양식(비밀번호 잠금)을 채우지만, 시연판은 같은 내용을 CSV(엑셀로 열림)로 내려준다
+  function xlsxDemo() {
+    const G = S['capstone/report/folders'] || [], X = S['capstone/report/export'] || { changes: [] };
+    const ch = new Map((X.changes || []).map(c => [c.course + '|' + c.prof, c]));
+    const rows = [['번호', '제출 여부', '학과', '교과목명', '담당교수', '수업시간', '제출 파일 수', '비고']];
+    let i = 0;
+    for (const g of G) for (const c of g.courses) {
+      const x = ch.get(c.name + '|' + c.prof);
+      rows.push([++i, c.n ? '제출' : '미제출', g.dept, c.name, c.prof, c.time, c.n, x ? `${x.kind} (직전 추출 이후)` : '']);
+    }
+    const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const name = `캡스톤 과제결과보고서 제출 현황 ${pad(now().getMonth() + 1)}${pad(now().getDate())} (시연).csv`;
+    return new Response(new Blob([csv], { type: 'text/csv' }), { status: 200, headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; demo=csv',
+      'Content-Disposition': `attachment; filename="demo.csv"; filename*=UTF-8''${encodeURIComponent(name)}` } });
+  }
+
+  window.fetch = async (input, opts = {}) => {
+    const url = typeof input === 'string' ? input : input.url;
+    const u = new URL(url, location.href);
+    if (u.origin !== location.origin || !u.pathname.startsWith('/api/')) return realFetch(input, opts);
+    const method = (opts.method || 'GET').toUpperCase();
+    let body = null;
+    if (method !== 'GET' && opts.body && typeof opts.body === 'string') { try { body = JSON.parse(opts.body); } catch { body = null; } }
+    await sleep(120 + Math.random() * 180);       // 서버 왕복 느낌
+    try { return await route(method, u, body); }
+    catch (e) { return json({ error: e.message }, 400); }
+  };
+
+  // 실시간 알림 통로(EventSource)는 시연판에서 조용히 둔다
+  window.EventSource = class { constructor() { this.readyState = 1; } close() {} addEventListener() {} };
+
+  // 실제 PDF·파일 링크는 열지 않는다
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="/api/"]');
+    if (a) { e.preventDefault(); e.stopPropagation(); toast('시연판에서는 실제 PDF·파일을 열지 않습니다 (가상 자료)'); }
+  }, true);
+
+  // 시연판 안내 띠
+  const banner = () => {
+    if (document.getElementById('demoBanner')) return;
+    const b = document.createElement('div');
+    b.id = 'demoBanner';
+    b.innerHTML = '<b>SUIKO 시연판</b> — 모든 학과·교수·학생·파일은 가상 자료입니다. 버튼을 눌러 기능을 직접 써 보세요. 새로고침하면 처음 상태로 돌아갑니다. <button aria-label="닫기">×</button>';
+    b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#1f2937;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:min(92vw,760px);line-height:1.5';
+    b.querySelector('button').style.cssText = 'margin-left:10px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer';
+    b.querySelector('button').onclick = () => b.remove();
+    document.body.appendChild(b);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner); else banner();
+})();
