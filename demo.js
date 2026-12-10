@@ -308,6 +308,13 @@
     if (a) { e.preventDefault(); e.stopPropagation(); toast('시연판에서는 실제 PDF·파일을 열지 않습니다 (가상 자료)'); }
   }, true);
 
+  // 처음 열면 무조건 업무보드부터 (이전에 본 탭 기억은 무시)
+  try { localStorage.setItem('suiko.dashTab', 'work'); } catch {}
+  window.addEventListener('load', () => {
+    const d = document.getElementById('dash'); if (d) d.classList.add('open');
+    if (typeof window.setTab === 'function') window.setTab('work');
+  });
+
   // 시연판 안내 띠
   const banner = () => {
     if (document.getElementById('demoBanner')) return;
