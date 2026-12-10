@@ -322,7 +322,6 @@
     b.id = 'demoBanner';
     b.innerHTML = '<b>SUIKO 시연판</b> — 모든 학과·교수·학생·파일은 가상 자료입니다. 버튼을 눌러 기능을 직접 써 보세요. 새로고침하면 처음 상태로 돌아갑니다. <button aria-label="닫기">×</button>';
     b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#1f2937;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:min(92vw,760px);line-height:1.5';
-    if (innerWidth < 700) Object.assign(b.style, { bottom: 'auto', top: '58px' });   // 휴대폰: 입력창을 가리지 않게 위로
     b.querySelector('button').style.cssText = 'margin-left:10px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer';
     b.querySelector('button').onclick = () => b.remove();
     document.body.appendChild(b);
