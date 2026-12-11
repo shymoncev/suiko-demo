@@ -332,7 +332,7 @@
       tip: '학사일정 달력과 내 업무 일정이 한 화면에 있습니다. 위 입력칸에 "기말고사 언제야?"를 넣어 두었으니 [묻기]를 눌러 보세요. 위쪽 학칙 검색은 "군휴학"처럼 현장 말로 찾아도 규정 조항까지 찾아 줍니다.',
       go: () => { openTab('work'); const q = document.getElementById('caQ'); if (q) q.value = '기말고사 언제야?';
         const c = document.getElementById('wkCalCard'); c?.scrollIntoView({ block: 'start' }); return c; } },
-    { k: 'office', t: '업무 현황 조회 사무실', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
+    { k: 'office', t: '종합 현황 사무실', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
       tip: '자동으로 돌아가는 작업 하나하나를 직원으로 그렸습니다. 누가 일하는 중이고 어디에 확인할 것이 있는지 한눈에 보입니다. 직원을 누르면 맡은 일과 최근 기록이 나옵니다.',
       go: () => { openTab('office'); return document.getElementById('ofMap'); } },
   ];
