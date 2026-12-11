@@ -316,18 +316,25 @@
     if (typeof window.setTab === 'function') window.setTab('work');
   });
 
-  // ── 시연판 소개(처음 한 번) + 작은 배지(언제든 다시 열기) ──
+  // ── 시연판 소개(처음 한 번): 채용 담당자가 한눈에 보도록 기능 4개를 실제 화면 사진으로 + 기능별 안내 말풍선 ──
+  const isPhone = () => innerWidth < 1024;
   const FEATURES = [
-    { t: 'AI 비서에게 말로 일 맡기기', d: '채팅에 적은 지시를 Claude Code가 실제로 실행하고, 결과·확인 필요·만든 파일 순서로 보고합니다.',
-      ex: '지난 대화 3개를 열어 보거나, 새 대화에서 "다음 주 일정 정리해 줘"를 보내 보세요.', go: () => {
-        const ta = document.querySelector('textarea'); if (ta) { ta.value = '다음 주 일정이랑 마감되는 할 일 정리해 줘'; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); }
-        if (innerWidth < 1024) document.getElementById('dash')?.classList.remove('open'); } },
-    { t: '캡스톤 지출 서류 자동 처리', d: '학과가 보낸 PDF를 읽어 검토하고, 현황 엑셀 기입과 지출결의 PDF 묶음까지 7단계로 끝냅니다.',
-      ex: '[지출결의 진행하기]·[지출 서류 정리]에 아무 PDF나 끌어다 놓아 보세요.', go: () => openTab('cap') },
-    { t: '학칙 검색 · 학사일정 업무보드', d: '학칙 원문을 조항 단위로 찾고, 달력에 말로 묻고, 매월 반복 업무를 체크리스트로 챙깁니다.',
-      ex: '학칙 검색에 "군휴학"을 넣거나 달력에 "기말고사 언제야?"를 물어보세요.', go: () => { openTab('work'); const q = document.getElementById('rsQ'); if (q) { q.value = '군휴학'; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.getElementById('wkRules')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 400); } } },
-    { t: '자동화 작업을 한눈에, 픽셀 사무실', d: '공지 확인·서류 분류·백업 같은 자동 작업을 직원으로 그려, 지금 누가 일하고 무엇이 막혔는지 보여 줍니다.',
-      ex: '직원을 눌러 맡은 일과 최근 기록을 확인해 보세요.', go: () => openTab('office') },
+    { k: 'chat', t: '말로 지시하면 끝까지 처리', d: '채팅에 할 일을 적으면 AI가 서류를 읽고 엑셀을 채운 뒤, 결과와 확인할 점만 짧게 보고합니다.',
+      tip: '수이코가 실습비 서류 검토와 엑셀 기입을 마치고 보고한 대화입니다. 결과 표, 사람이 확인할 2건, 만든 파일 순서로 정리합니다. 입력창에 예시 지시를 넣어 두었으니 [보내기]를 눌러 보세요.',
+      go: () => {
+        if (isPhone()) document.getElementById('dash')?.classList.remove('open');
+        const ta = document.querySelector('textarea'); if (ta) { ta.value = '다음 주 일정이랑 마감되는 할 일 정리해 줘'; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        return document.getElementById('thread')?.parentElement; } },
+    { k: 'cap', t: '예산 지출 서류 자동 검토', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.',
+      tip: '캡스톤디자인 교과목 예산(실습비·멘토비) 화면입니다. 잔액이 자동으로 계산되고, 서류끼리 금액이 맞지 않는 곳은 "확인 필요"로 따로 모아 줍니다. 위쪽 [지출결의 진행하기]에 아무 PDF나 끌어다 놓아 보세요.',
+      go: () => { openTab('cap'); const k = document.getElementById('capKpis'); k?.scrollIntoView({ block: 'nearest' }); return k; } },
+    { k: 'work', t: '학칙·학사일정을 한 화면에', d: '학칙 원문을 조항 단위로 바로 찾고, 학사일정 달력과 매월 반복 업무를 자동으로 챙깁니다.',
+      tip: '"군휴학"처럼 현장에서 쓰는 말로 찾아도 규정상 용어("입대휴학") 조항까지 찾아 줍니다. 아래로 내리면 학사일정 달력과 업무 체크리스트가 있습니다.',
+      go: () => { openTab('work'); const q = document.getElementById('rsQ'); if (q) { q.value = '군휴학'; q.dispatchEvent(new Event('input', { bubbles: true })); }
+        const c = document.getElementById('wkRules'); c?.scrollIntoView({ block: 'start' }); return c; } },
+    { k: 'office', t: '자동 작업 현황판', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
+      tip: '자동으로 돌아가는 작업 하나하나를 직원으로 그렸습니다. 누가 일하는 중이고 어디에 확인할 것이 있는지 한눈에 보입니다. 직원을 누르면 맡은 일과 최근 기록이 나옵니다.',
+      go: () => { openTab('office'); return document.getElementById('ofMap'); } },
   ];
   function openTab(t) { const d = document.getElementById('dash'); if (d) d.classList.add('open'); if (typeof window.setTab === 'function') window.setTab(t); }
 
@@ -337,62 +344,125 @@
 #demoBadge button{height:24px;padding:0 10px;border:0;border-radius:999px;background:var(--blue-soft,rgba(49,130,246,.1));color:var(--blue,#3182f6);font-weight:600;font-size:12px;cursor:pointer}
 #demoBadge button:hover{background:var(--blue,#3182f6);color:#fff}
 @media (max-width:1023px){#demoBadge{left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
-#demoIntro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,23,35,.42);animation:diFade .22s cubic-bezier(.16,1,.3,1)}
-#demoIntro .sheet{word-break:keep-all;width:min(680px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:24px;padding:34px 36px 26px;box-shadow:0 24px 64px rgba(0,27,55,.22);animation:diRise .32s cubic-bezier(.16,1,.3,1)}
-#demoIntro .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-#demoIntro .brand img{width:36px;height:36px;border-radius:10px}
-#demoIntro .brand span{font-weight:800;font-size:17px;letter-spacing:.04em}
-#demoIntro h1{margin:0 0 10px;font-size:26px;line-height:1.3;letter-spacing:-.6px;text-wrap:balance}
-#demoIntro .lead{margin:0 0 22px;color:var(--text-2,#4e5968);font-size:15px;line-height:1.65;text-wrap:pretty}
-#demoIntro ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong,#e5e8eb)}
-#demoIntro li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line-strong,#e5e8eb)}
-#demoIntro li h2{margin:0;font-size:15.5px;letter-spacing:-.3px}
-#demoIntro li p{grid-column:1;margin:0;color:var(--text-2,#4e5968);font-size:13.5px;line-height:1.55}
-#demoIntro li p.ex{color:var(--sub,#8b95a1);font-size:12.5px}
-#demoIntro li button{grid-column:2;grid-row:1/span 3;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong,#e5e8eb);background:var(--bg,#fff);color:var(--text,#191f28);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
-#demoIntro li button:hover{border-color:var(--blue,#3182f6);color:var(--blue,#3182f6)}
+#demoIntro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,23,35,.5);animation:diFade .22s cubic-bezier(.16,1,.3,1)}
+#demoIntro .sheet{word-break:keep-all;width:min(1080px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:26px;padding:30px 32px 24px;box-shadow:0 24px 64px rgba(0,27,55,.25);animation:diRise .34s cubic-bezier(.16,1,.3,1)}
+#demoIntro header{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;margin-bottom:22px}
+#demoIntro header img{grid-row:1/span 2;width:56px;height:56px;border-radius:15px}
+#demoIntro h1{margin:0;font-size:25px;line-height:1.3;letter-spacing:-.6px}
+#demoIntro h1 em{font-style:normal;color:var(--blue,#3182f6)}
+#demoIntro .lead{margin:0;color:var(--text-2,#4e5968);font-size:14.5px;line-height:1.6}
+#demoIntro .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#demoIntro .f{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line-strong,#e5e8eb);border-radius:18px;background:var(--bg,#fff);color:inherit;cursor:pointer;overflow:hidden;font:inherit;transition:border-color .15s,box-shadow .2s,transform .2s cubic-bezier(.16,1,.3,1)}
+#demoIntro .f:hover{border-color:var(--blue,#3182f6);box-shadow:0 10px 28px rgba(49,130,246,.16);transform:translateY(-2px)}
+#demoIntro .f .pic{position:relative;aspect-ratio:4/3;background:var(--canvas,#f2f4f6);border-bottom:1px solid var(--line-strong,#e5e8eb);overflow:hidden}
+#demoIntro .f .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left}
+#demoIntro .f .n{position:absolute;left:10px;top:10px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--text,#191f28);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+#demoIntro .f .tx{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+#demoIntro .f .h{font-weight:700;margin:0;font-size:16px;letter-spacing:-.3px;line-height:1.35}
+#demoIntro .f .p{color:var(--text-2,#4e5968);font-size:13.5px;line-height:1.55;flex:1}
+#demoIntro .f .go{margin-top:6px;color:var(--blue,#3182f6);font-weight:700;font-size:13.5px}
 #demoIntro .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
-#demoIntro .foot small{color:var(--sub,#8b95a1);font-size:12.5px;line-height:1.55}
-#demoIntro .start{flex:none;height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--blue,#3182f6);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer}
-#demoIntro .start:hover{background:var(--blue-hover,#1b64da)}
-#demoIntro button:focus-visible,#demoBadge button:focus-visible{outline:2px solid var(--blue,#3182f6);outline-offset:2px}
-@media (max-width:560px){#demoIntro{padding:0;place-items:end stretch}#demoIntro .sheet{border-radius:22px 22px 0 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom,0px));max-height:92dvh}
- #demoIntro h1{font-size:21px}#demoIntro li{grid-template-columns:1fr}#demoIntro li button{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
- #demoIntro .foot{flex-direction:column;align-items:stretch}#demoIntro .start{width:100%}}
-@keyframes diFade{from{opacity:0}}@keyframes diRise{from{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion:reduce){#demoIntro,#demoIntro .sheet{animation:none}}`;
+#demoIntro .foot small{color:var(--sub,#6b7684);font-size:12.5px;line-height:1.55}
+#demoIntro .acts{display:flex;gap:8px;flex:none}
+#demoIntro .acts button{height:44px;padding:0 20px;border-radius:999px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit}
+#demoIntro .tour{border:0;background:var(--blue,#3182f6);color:#fff}
+#demoIntro .tour:hover{background:var(--blue-hover,#1b64da)}
+#demoIntro .start{border:1px solid var(--line-strong,#e5e8eb);background:var(--bg,#fff);color:var(--text,#191f28)}
+#demoIntro .start:hover{border-color:var(--text-2,#4e5968)}
+#demoIntro button:focus-visible,#demoBadge button:focus-visible,#demoTip button:focus-visible{outline:2px solid var(--blue,#3182f6);outline-offset:2px}
+@media (max-width:1023px){#demoIntro .grid{grid-template-columns:repeat(2,1fr)}#demoIntro .f .pic{aspect-ratio:16/9}}
+@media (max-width:560px){#demoIntro{padding:0;place-items:end stretch}#demoIntro .sheet{border-radius:22px 22px 0 0;padding:22px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:94dvh}
+ #demoIntro header{grid-template-columns:1fr}#demoIntro header img{grid-row:auto;width:44px;height:44px;border-radius:12px;margin-bottom:6px}#demoIntro h1{font-size:21px}
+ #demoIntro .grid{grid-template-columns:1fr 1fr;gap:10px}#demoIntro .f .pic{aspect-ratio:4/3}#demoIntro .f .tx{padding:10px 12px 12px}#demoIntro .f .h{font-size:14.5px}#demoIntro .f .p{display:none}
+ #demoIntro .foot{flex-direction:column;align-items:stretch;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg,#fff);border-top:1px solid var(--line-strong,#e5e8eb)}#demoIntro .foot small{order:2}#demoIntro .acts{flex-direction:column-reverse}#demoIntro .acts button{width:100%}}
+#demoRing{position:fixed;z-index:9500;pointer-events:none;border-radius:20px;box-shadow:0 0 0 3px var(--blue,#3182f6),0 0 0 9999px rgba(15,23,35,.38);transition:all .35s cubic-bezier(.16,1,.3,1)}
+#demoTip{position:fixed;z-index:9600;width:min(360px,calc(100vw - 24px));word-break:keep-all;background:var(--text,#191f28);color:#fff;border-radius:18px;padding:16px 18px 14px;box-shadow:0 18px 48px rgba(0,0,0,.3);animation:diRise .3s cubic-bezier(.16,1,.3,1)}
+:root[data-theme="dark"] #demoTip{background:#fff;color:#191f28}
+#demoTip .st{font-size:12px;font-weight:700;opacity:.65;margin-bottom:4px}
+#demoTip h3{margin:0 0 6px;font-size:16px;letter-spacing:-.3px}
+#demoTip p{margin:0;font-size:13.5px;line-height:1.6;opacity:.9}
+#demoTip .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+#demoTip button{height:34px;padding:0 14px;border-radius:999px;border:0;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+#demoTip .x{background:transparent;color:inherit;opacity:.7}
+#demoTip .nx{background:var(--blue,#3182f6);color:#fff}
+@keyframes diFade{from{opacity:0}}@keyframes diRise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){#demoIntro,#demoIntro .sheet,#demoTip{animation:none}#demoRing{transition:none}}`;
+
+  // 기능 안내 말풍선: 해당 화면으로 옮긴 뒤 그 부분을 테두리로 강조하고 설명 + [다음 기능]
+  let tipAt = -1;
+  function endTip() { document.getElementById('demoRing')?.remove(); document.getElementById('demoTip')?.remove(); tipAt = -1; removeEventListener('resize', place); }
+  function place() {
+    const ring = document.getElementById('demoRing'), tip = document.getElementById('demoTip'); if (!ring || !tip || !ring._el) return;
+    const r = ring._el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pad = 6;
+    const top = Math.max(8, r.top - pad), left = Math.max(8, r.left - pad);
+    const bottom = Math.min(vh - 8, r.bottom + pad), right = Math.min(vw - 8, r.right + pad);
+    Object.assign(ring.style, { top: top + 'px', left: left + 'px', width: (right - left) + 'px', height: (bottom - top) + 'px' });
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x, y;
+    if (vw - right >= tw + 24) { x = right + 14; y = Math.min(Math.max(top, 12), vh - th - 12); }          // 오른쪽 빈자리
+    else if (left >= tw + 24) { x = left - tw - 14; y = Math.min(Math.max(top, 12), vh - th - 12); }       // 왼쪽 빈자리
+    else if (vh - bottom >= th + 24) { x = Math.min(Math.max(12, right - tw), vw - tw - 12); y = bottom + 14; }   // 아래 빈자리(오른쪽 끝 맞춤)
+    else if (top >= th + 24) { x = Math.min(Math.max(12, right - tw), vw - tw - 12); y = top - th - 14; }        // 위 빈자리
+    else { x = Math.min(Math.max(12, right - tw - 16), vw - tw - 12); y = Math.min(bottom - th - 16, vh - th - 16); }   // 영역 안쪽 아래 오른쪽
+    if (isPhone()) { x = (vw - tw) / 2; y = vh - th - 96; }
+    Object.assign(tip.style, { left: x + 'px', top: y + 'px' });
+  }
+  function showTip(i) {
+    endTip(); tipAt = i;
+    const f = FEATURES[i], el = f.go(); if (!el) return;
+    setTimeout(() => {
+      const ring = document.createElement('div'); ring.id = 'demoRing'; ring._el = el;
+      const tip = document.createElement('div'); tip.id = 'demoTip'; tip.setAttribute('role', 'dialog'); tip.setAttribute('aria-label', f.t);
+      const last = i === FEATURES.length - 1;
+      tip.innerHTML = `<div class="st">기능 ${i + 1} / ${FEATURES.length}</div><h3>${f.t}</h3><p>${f.tip}</p>
+        <div class="row"><button type="button" class="x">직접 써 보기</button><button type="button" class="nx">${last ? '소개로 돌아가기' : '다음 기능 →'}</button></div>`;
+      tip.querySelector('.x').onclick = endTip;
+      tip.querySelector('.nx').onclick = () => { if (last) { endTip(); intro(); } else showTip(i + 1); };
+      document.body.append(ring, tip); place(); addEventListener('resize', place);
+      tip.querySelector('.nx').focus({ preventScroll: true });
+    }, 450);
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tipAt >= 0) endTip(); });
+  document.addEventListener('pointerdown', e => { if (tipAt >= 0 && !e.target.closest('#demoTip')) endTip(); }, true);   // 화면을 만지면 안내는 비켜 줌
 
   const SEEN = 'suikoDemo.introSeen';
   function intro() {
     if (document.getElementById('demoIntro')) return;
+    endTip();
     const w = document.createElement('div');
     w.id = 'demoIntro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'diTitle');
     w.innerHTML = `<div class="sheet">
-      <div class="brand"><img src="icons/icon-192.png" alt=""><span>SUIKO</span></div>
-      <h1 id="diTitle">대학 행정 담당자 한&nbsp;명을 위한 AI&nbsp;업무 비서</h1>
-      <p class="lead">반복되는 행정 업무를 말로 맡기면, 수이코가 업무 폴더·엑셀·학칙 원문을 직접 다뤄 끝까지 처리합니다. 담당자는 이 한 화면에서 결과와 <b>확인이 필요한 것</b>만 보고 승인합니다. 실제 업무에 쓰고 있는 도구를 공개용으로 옮긴 시연판입니다.</p>
-      <ol>${FEATURES.map((f, i) => `<li><h2>${f.t}</h2><p>${f.d}</p><p class="ex">${f.ex}</p><button type="button" data-i="${i}">열어 보기</button></li>`).join('')}</ol>
-      <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료입니다.<br>눌러 본 내용은 새로고침하면 처음 상태로 돌아갑니다.</small><button type="button" class="start">직접 둘러보기</button></div></div>`;
+      <header><img src="icons/icon-192.png" alt="SUIKO">
+        <h1 id="diTitle"><em>SUIKO</em> — 말로 맡기면 끝까지 처리하는 대학 행정 AI&nbsp;비서</h1>
+        <p class="lead">대학 행정 담당자가 직접 기획해 실제 업무에 쓰고 있는 도구입니다. 반복 행정은 AI가 처리하고, 담당자는 결과와 확인할 점만 보고 승인합니다.</p></header>
+      <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}">
+        <span class="pic"><img src="shots/${f.k}.jpg" alt="${f.t} 화면" loading="eager"><span class="n">${i + 1}</span></span>
+        <span class="tx"><span class="h">${f.t}</span><span class="p">${f.d}</span><span class="go">화면에서 보기 →</span></span></button>`).join('')}</div>
+      <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료이며, 눌러 본 내용은 새로고침하면 처음으로 돌아갑니다.</small>
+        <div class="acts"><button type="button" class="start">바로 써 보기</button><button type="button" class="tour">기능 4개 차례로 보기</button></div></div></div>`;
     const close = () => { w.remove(); try { localStorage.setItem(SEEN, '1'); } catch {} document.removeEventListener('keydown', esc); };
     const esc = e => { if (e.key === 'Escape') close(); };
     w.addEventListener('click', e => {
       if (e.target === w || e.target.closest('.start')) return close();
-      const b = e.target.closest('button[data-i]'); if (b) { close(); setTimeout(FEATURES[+b.dataset.i].go, 60); }
+      if (e.target.closest('.tour')) { close(); return showTip(0); }
+      const b = e.target.closest('button[data-i]'); if (b) { close(); showTip(+b.dataset.i); }
     });
     document.addEventListener('keydown', esc);
     document.body.appendChild(w);
-    w.querySelector('.start').focus({ preventScroll: true });
+    w.querySelector('.tour').focus({ preventScroll: true });
   }
   function badge() {
     if (document.getElementById('demoBadge')) return;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    let shot = false; try { shot = !!localStorage.getItem('suikoDemo.shot'); } catch {}
+    if (shot) return;                                // 소개 사진 찍을 때는 배지·소개 없이
     const b = document.createElement('div');
     b.id = 'demoBadge';
-    b.innerHTML = '<span><b>시연판</b> · 가상 자료</span><button type="button">소개</button>';
+    b.innerHTML = '<span><b>시연판</b> · 가상 자료</span><button type="button">기능 소개</button>';
     b.querySelector('button').onclick = intro;
     document.body.appendChild(b);
     let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch {}
-    if (!seen) intro();
+    if (!seen) setTimeout(intro, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
 })();
