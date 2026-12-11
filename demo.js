@@ -319,7 +319,7 @@
   // ── 시연판 소개(처음 한 번) + 작은 배지(언제든 다시 열기) ──
   const FEATURES = [
     { t: 'AI 비서에게 말로 일 맡기기', d: '채팅에 적은 지시를 Claude Code가 실제로 실행하고, 결과·확인 필요·만든 파일 순서로 보고합니다.',
-      ex: '왼쪽 지난 대화 3개를 열어 보거나, 새 대화에서 "다음 주 일정 정리해 줘"를 보내 보세요.', go: () => {
+      ex: '지난 대화 3개를 열어 보거나, 새 대화에서 "다음 주 일정 정리해 줘"를 보내 보세요.', go: () => {
         const ta = document.querySelector('textarea'); if (ta) { ta.value = '다음 주 일정이랑 마감되는 할 일 정리해 줘'; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); }
         if (innerWidth < 1024) document.getElementById('dash')?.classList.remove('open'); } },
     { t: '캡스톤 지출 서류 자동 처리', d: '학과가 보낸 PDF를 읽어 검토하고, 현황 엑셀 기입과 지출결의 PDF 묶음까지 7단계로 끝냅니다.',
@@ -338,7 +338,7 @@
 #demoBadge button:hover{background:var(--blue,#3182f6);color:#fff}
 @media (max-width:1023px){#demoBadge{left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 #demoIntro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,23,35,.42);animation:diFade .22s cubic-bezier(.16,1,.3,1)}
-#demoIntro .sheet{width:min(680px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:24px;padding:34px 36px 26px;box-shadow:0 24px 64px rgba(0,27,55,.22);animation:diRise .32s cubic-bezier(.16,1,.3,1)}
+#demoIntro .sheet{word-break:keep-all;width:min(680px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:24px;padding:34px 36px 26px;box-shadow:0 24px 64px rgba(0,27,55,.22);animation:diRise .32s cubic-bezier(.16,1,.3,1)}
 #demoIntro .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
 #demoIntro .brand img{width:36px;height:36px;border-radius:10px}
 #demoIntro .brand span{font-weight:800;font-size:17px;letter-spacing:.04em}
