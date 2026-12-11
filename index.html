@@ -104,6 +104,8 @@ button { cursor: pointer; }
 .card { background: var(--bg); border-radius: 20px; padding: 20px 20px 16px; min-width: 0; box-shadow: var(--shadow); }
 .card h3 { margin: 0 0 10px; font-size: 15px; letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; }
 .card h3 small { color: var(--sub); font-weight: 500; font-size: 12px; }
+#wkRules > h3 { flex-wrap: wrap; row-gap: 2px; }
+@media (max-width: 700px) { #wkRules > h3 { white-space: nowrap; } #rsInfo { flex-basis: 100%; white-space: normal; } }
 .up { color: var(--red); } .down { color: var(--blue); } .flat { color: var(--sub); }
 .big-name { font-size: 14px; color: var(--text-2); font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .badge { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 1px 6px; background: var(--panel); color: var(--sub); }
@@ -194,6 +196,7 @@ button { cursor: pointer; }
   .dash-head { margin: 0; flex: none; }
   .pane { min-height: 80px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }
   #mkPane { flex: 0 0 var(--mk-h, 58%); }
+  .pane.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent); }
   #wxPane { flex: 1 1 0; padding-bottom: 20px; }
   #wxPane > .sec-title:first-child { margin-top: 6px; }
   .split-h { display: block; flex: none; height: 12px; margin: 0 20px; cursor: row-resize; position: relative; touch-action: none; }
@@ -1178,7 +1181,7 @@ textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflo
         <textarea id="input" rows="1" placeholder="대표님, 맡기실 일을 말씀해 주세요" enterkeyhint="send"></textarea>
         <button type="submit" class="send" id="sendBtn" disabled>보내기</button>
       </form>
-      <div class="hint">Enter 보내기 · Shift+Enter 줄바꿈 · 파일·사진은 끌어다 놓거나 붙여넣기</div>
+      <div class="hint">Enter 보내기 · Shift+Enter 줄바꿈 · 파일은 끌어다 놓기</div>
       <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
       <input type="file" id="picInput" accept="image/*" multiple hidden>
       <input type="file" id="fileInput" multiple hidden>
@@ -2937,7 +2940,9 @@ if (location.hash === '#cap') $('#dash').classList.add('open');
     while (s > MIN && box.getBoundingClientRect().height > avail + 1) { s = Math.max(MIN, s - 0.02); box.style.zoom = s; }
   }
   let fitQ = 0;
-  window.fitDash = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(() => { fit($('#mkPane')); fit($('#wxPane')); }); };
+  const more = p => p.classList.toggle('more', desk.matches && p.scrollHeight - p.scrollTop - p.clientHeight > 4);   // 아래에 더 있으면 끝을 흐리게
+  ['#mkPane', '#wxPane'].forEach(id => $(id).addEventListener('scroll', () => more($(id)), { passive: true }));
+  window.fitDash = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(() => { fit($('#mkPane')); fit($('#wxPane')); more($('#mkPane')); more($('#wxPane')); }); };
   new ResizeObserver(fitDash).observe($('#mkPane')); new ResizeObserver(fitDash).observe($('#wxPane'));
   desk.addEventListener('change', fitDash);
 

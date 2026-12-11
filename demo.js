@@ -220,7 +220,8 @@
       if (p === '/api/conversations') return json(S.conversations);
       if (p.startsWith('/api/conversations/')) { const c = CONVS[p.split('/').pop()]; return c ? json(c) : json({ error: 'not found' }, 404); }
       if (p === '/api/dashboard') { const d = S.dashboard; for (const k of ['market', 'news', 'weather', 'mail']) if (d[k]) d[k].updated = iso(); return json(d); }
-      if (p === '/api/usage') return json({ ...S.usage, now: Date.now() / 1000 });
+      if (p === '/api/usage') { const t = Date.now() / 1000; return json({ ...S.usage, now: t, limits_at: t, limits: {   // 시연판: 가상 사용량
+  five_hour: { used: 27, resets_at: t + 2 * 3600 + 13 * 60 }, seven_day: { used: 41, resets_at: t + 3 * 86400 } } }); }
       if (p === '/api/capstone/pdfs') return json(S.pdfs[q('dept')] || []);
       if (p === '/api/capstone/approval') return json(S.approval[q('round')] || { error: '시연판에는 이 회차 문구가 없습니다' });
       if (p === '/api/capstone/report/export') return json(S['capstone/report/export']);
@@ -315,16 +316,83 @@
     if (typeof window.setTab === 'function') window.setTab('work');
   });
 
-  // 시연판 안내 띠
-  const banner = () => {
-    if (document.getElementById('demoBanner')) return;
+  // ── 시연판 소개(처음 한 번) + 작은 배지(언제든 다시 열기) ──
+  const FEATURES = [
+    { t: 'AI 비서에게 말로 일 맡기기', d: '채팅에 적은 지시를 Claude Code가 실제로 실행하고, 결과·확인 필요·만든 파일 순서로 보고합니다.',
+      ex: '왼쪽 지난 대화 3개를 열어 보거나, 새 대화에서 "다음 주 일정 정리해 줘"를 보내 보세요.', go: () => {
+        const ta = document.querySelector('textarea'); if (ta) { ta.value = '다음 주 일정이랑 마감되는 할 일 정리해 줘'; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); }
+        if (innerWidth < 1024) document.getElementById('dash')?.classList.remove('open'); } },
+    { t: '캡스톤 지출 서류 자동 처리', d: '학과가 보낸 PDF를 읽어 검토하고, 현황 엑셀 기입과 지출결의 PDF 묶음까지 7단계로 끝냅니다.',
+      ex: '[지출결의 진행하기]·[지출 서류 정리]에 아무 PDF나 끌어다 놓아 보세요.', go: () => openTab('cap') },
+    { t: '학칙 검색 · 학사일정 업무보드', d: '학칙 원문을 조항 단위로 찾고, 달력에 말로 묻고, 매월 반복 업무를 체크리스트로 챙깁니다.',
+      ex: '학칙 검색에 "군휴학"을 넣거나 달력에 "기말고사 언제야?"를 물어보세요.', go: () => { openTab('work'); const q = document.getElementById('rsQ'); if (q) { q.value = '군휴학'; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => document.getElementById('wkRules')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 400); } } },
+    { t: '자동화 작업을 한눈에, 픽셀 사무실', d: '공지 확인·서류 분류·백업 같은 자동 작업을 직원으로 그려, 지금 누가 일하고 무엇이 막혔는지 보여 줍니다.',
+      ex: '직원을 눌러 맡은 일과 최근 기록을 확인해 보세요.', go: () => openTab('office') },
+  ];
+  function openTab(t) { const d = document.getElementById('dash'); if (d) d.classList.add('open'); if (typeof window.setTab === 'function') window.setTab(t); }
+
+  const CSS = `
+#demoBadge{position:fixed;left:16px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:9000;display:flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 12px;border-radius:999px;background:var(--bg,#fff);color:var(--text-2,#4e5968);font-size:12.5px;box-shadow:0 2px 10px rgba(0,27,55,.10);border:1px solid var(--line-strong,#e5e8eb)}
+#demoBadge b{color:var(--text,#191f28);font-weight:700}
+#demoBadge button{height:24px;padding:0 10px;border:0;border-radius:999px;background:var(--blue-soft,rgba(49,130,246,.1));color:var(--blue,#3182f6);font-weight:600;font-size:12px;cursor:pointer}
+#demoBadge button:hover{background:var(--blue,#3182f6);color:#fff}
+@media (max-width:1023px){#demoBadge{left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+#demoIntro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,23,35,.42);animation:diFade .22s cubic-bezier(.16,1,.3,1)}
+#demoIntro .sheet{width:min(680px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:24px;padding:34px 36px 26px;box-shadow:0 24px 64px rgba(0,27,55,.22);animation:diRise .32s cubic-bezier(.16,1,.3,1)}
+#demoIntro .brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+#demoIntro .brand img{width:36px;height:36px;border-radius:10px}
+#demoIntro .brand span{font-weight:800;font-size:17px;letter-spacing:.04em}
+#demoIntro h1{margin:0 0 10px;font-size:26px;line-height:1.3;letter-spacing:-.6px;text-wrap:balance}
+#demoIntro .lead{margin:0 0 22px;color:var(--text-2,#4e5968);font-size:15px;line-height:1.65;text-wrap:pretty}
+#demoIntro ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-strong,#e5e8eb)}
+#demoIntro li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line-strong,#e5e8eb)}
+#demoIntro li h2{margin:0;font-size:15.5px;letter-spacing:-.3px}
+#demoIntro li p{grid-column:1;margin:0;color:var(--text-2,#4e5968);font-size:13.5px;line-height:1.55}
+#demoIntro li p.ex{color:var(--sub,#8b95a1);font-size:12.5px}
+#demoIntro li button{grid-column:2;grid-row:1/span 3;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong,#e5e8eb);background:var(--bg,#fff);color:var(--text,#191f28);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+#demoIntro li button:hover{border-color:var(--blue,#3182f6);color:var(--blue,#3182f6)}
+#demoIntro .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+#demoIntro .foot small{color:var(--sub,#8b95a1);font-size:12.5px;line-height:1.55}
+#demoIntro .start{flex:none;height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--blue,#3182f6);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer}
+#demoIntro .start:hover{background:var(--blue-hover,#1b64da)}
+#demoIntro button:focus-visible,#demoBadge button:focus-visible{outline:2px solid var(--blue,#3182f6);outline-offset:2px}
+@media (max-width:560px){#demoIntro{padding:0;place-items:end stretch}#demoIntro .sheet{border-radius:22px 22px 0 0;padding:26px 20px calc(18px + env(safe-area-inset-bottom,0px));max-height:92dvh}
+ #demoIntro h1{font-size:21px}#demoIntro li{grid-template-columns:1fr}#demoIntro li button{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}
+ #demoIntro .foot{flex-direction:column;align-items:stretch}#demoIntro .start{width:100%}}
+@keyframes diFade{from{opacity:0}}@keyframes diRise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){#demoIntro,#demoIntro .sheet{animation:none}}`;
+
+  const SEEN = 'suikoDemo.introSeen';
+  function intro() {
+    if (document.getElementById('demoIntro')) return;
+    const w = document.createElement('div');
+    w.id = 'demoIntro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'diTitle');
+    w.innerHTML = `<div class="sheet">
+      <div class="brand"><img src="icons/icon-192.png" alt=""><span>SUIKO</span></div>
+      <h1 id="diTitle">대학 행정 담당자 한 명을 위한 AI 업무 비서</h1>
+      <p class="lead">반복되는 행정 업무를 말로 맡기면, 수이코가 업무 폴더·엑셀·학칙 원문을 직접 다뤄 끝까지 처리합니다. 담당자는 이 한 화면에서 결과와 <b>확인이 필요한 것</b>만 보고 승인합니다. 실제 업무에 쓰고 있는 도구를 공개용으로 옮긴 시연판입니다.</p>
+      <ol>${FEATURES.map((f, i) => `<li><h2>${f.t}</h2><p>${f.d}</p><p class="ex">${f.ex}</p><button type="button" data-i="${i}">열어 보기</button></li>`).join('')}</ol>
+      <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료입니다.<br>눌러 본 내용은 새로고침하면 처음 상태로 돌아갑니다.</small><button type="button" class="start">직접 둘러보기</button></div></div>`;
+    const close = () => { w.remove(); try { localStorage.setItem(SEEN, '1'); } catch {} document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') close(); };
+    w.addEventListener('click', e => {
+      if (e.target === w || e.target.closest('.start')) return close();
+      const b = e.target.closest('button[data-i]'); if (b) { close(); setTimeout(FEATURES[+b.dataset.i].go, 60); }
+    });
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(w);
+    w.querySelector('.start').focus({ preventScroll: true });
+  }
+  function badge() {
+    if (document.getElementById('demoBadge')) return;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     const b = document.createElement('div');
-    b.id = 'demoBanner';
-    b.innerHTML = '<b>SUIKO 시연판</b> — 모든 학과·교수·학생·파일은 가상 자료입니다. 버튼을 눌러 기능을 직접 써 보세요. 새로고침하면 처음 상태로 돌아갑니다. <button aria-label="닫기">×</button>';
-    b.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#1f2937;color:#fff;font-size:13px;padding:9px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:min(92vw,760px);line-height:1.5';
-    b.querySelector('button').style.cssText = 'margin-left:10px;background:none;border:0;color:#fff;font-size:16px;cursor:pointer';
-    b.querySelector('button').onclick = () => b.remove();
+    b.id = 'demoBadge';
+    b.innerHTML = '<span><b>시연판</b> · 가상 자료</span><button type="button">소개</button>';
+    b.querySelector('button').onclick = intro;
     document.body.appendChild(b);
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', banner); else banner();
+    let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch {}
+    if (!seen) intro();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
 })();
