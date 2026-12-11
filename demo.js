@@ -328,10 +328,10 @@
     { k: 'cap', t: '자동 서류 검토 및 결의서 만들기', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.',
       tip: '캡스톤디자인 교과목 예산(실습비·멘토비) 화면입니다. 잔액이 자동으로 계산되고, 서류끼리 금액이 맞지 않는 곳은 "확인 필요"로 따로 모아 줍니다. 위쪽 [지출결의 진행하기]에 아무 PDF나 끌어다 놓아 보세요.',
       go: () => { openTab('cap'); const k = document.getElementById('capKpis'); k?.scrollIntoView({ block: 'nearest' }); return k; } },
-    { k: 'work', t: '업무일정 조회하기', d: '학칙 원문을 조항 단위로 바로 찾고, 학사일정 달력과 매월 반복 업무를 자동으로 챙깁니다.',
-      tip: '"군휴학"처럼 현장에서 쓰는 말로 찾아도 규정상 용어("입대휴학") 조항까지 찾아 줍니다. 아래로 내리면 학사일정 달력과 업무 체크리스트가 있습니다.',
-      go: () => { openTab('work'); const q = document.getElementById('rsQ'); if (q) { q.value = '군휴학'; q.dispatchEvent(new Event('input', { bubbles: true })); }
-        const c = document.getElementById('wkRules'); c?.scrollIntoView({ block: 'start' }); return c; } },
+    { k: 'work', t: '업무일정 조회하기', d: '학사일정 달력과 매월 반복 업무를 한눈에 보고, 달력에 말로 물어 일정을 찾습니다. 학칙 조항 검색도 함께 됩니다.',
+      tip: '학사일정 달력과 내 업무 일정이 한 화면에 있습니다. 위 입력칸에 "기말고사 언제야?"를 넣어 두었으니 [묻기]를 눌러 보세요. 위쪽 학칙 검색은 "군휴학"처럼 현장 말로 찾아도 규정 조항까지 찾아 줍니다.',
+      go: () => { openTab('work'); const q = document.getElementById('caQ'); if (q) q.value = '기말고사 언제야?';
+        const c = document.getElementById('wkCalCard'); c?.scrollIntoView({ block: 'start' }); return c; } },
     { k: 'office', t: '업무 현황 조회 사무실', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
       tip: '자동으로 돌아가는 작업 하나하나를 직원으로 그렸습니다. 누가 일하는 중이고 어디에 확인할 것이 있는지 한눈에 보입니다. 직원을 누르면 맡은 일과 최근 기록이 나옵니다.',
       go: () => { openTab('office'); return document.getElementById('ofMap'); } },
