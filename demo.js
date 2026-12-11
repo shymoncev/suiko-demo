@@ -391,11 +391,11 @@
 #demoIntro h1 .hl{background:linear-gradient(transparent 62%,rgba(49,130,246,.22) 62%,rgba(49,130,246,.22) 92%,transparent 92%) no-repeat 0 0/0% 100%;animation:diSweep .7s cubic-bezier(.65,0,.35,1) .75s forwards}
 #demoIntro h1 .rest{animation:diRise .5s cubic-bezier(.16,1,.3,1) .3s both}
 #demoIntro .lead{animation:diRise .5s cubic-bezier(.16,1,.3,1) .45s both}
-#demoIntro .f{animation:diSoft 1s cubic-bezier(.25,.8,.3,1) calc(.6s + var(--d)) backwards}
+#demoIntro .f{animation:diSoft 1.5s cubic-bezier(.25,.8,.3,1) calc(.6s + var(--d)) backwards}
 #demoIntro .f .pic img{animation:diKb 12s ease-out calc(.6s + var(--d)) both}
-#demoIntro .f .n{animation:diFade .5s ease calc(1.1s + var(--d)) both}
-#demoIntro .foot{animation:diFade .6s ease 1.7s both}
-#demoIntro .tour{animation:diPulse 1.8s ease-in-out 2.4s 3}
+#demoIntro .f .n{animation:diFade .6s ease calc(1.4s + var(--d)) both}
+#demoIntro .foot{animation:diFade .7s ease 2.6s both}
+#demoIntro .tour{animation:diPulse 1.8s ease-in-out 3.4s 3}
 #demoRing::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--blue,#3182f6);animation:diRing 1.4s ease-out .3s 2}
 @keyframes diFlip{from{opacity:0;transform:perspective(400px) rotateX(-90deg)}}
 @keyframes diSweep{to{background-size:100% 100%}}
@@ -467,7 +467,7 @@
       <header><img src="icons/icon-192.png" alt="SUIKO">
         <h1 id="diTitle" aria-label="SUIKO — 반복되는 업무를 대신 처리하는 AI 업무 비서"><em aria-hidden="true">${[...'SUIKO'].map((c, j) => `<span class="ch" style="--d:${j * .06}s">${c}</span>`).join('')}</em><span class="rest" aria-hidden="true"> — <span class="hl">반복되는 업무를</span> 대신 처리하는 AI&nbsp;업무&nbsp;비서</span></h1>
         <p class="lead">대학 행정 담당자가 직접 기획해 실제 업무에 쓰고 있는 도구입니다. 담당자는 결과와 확인할 점만 보고 승인합니다.</p></header>
-      <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}" style="--d:${i * .2}s">
+      <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}" style="--d:${i * .4}s">
         <span class="pic"><img src="shots/${f.k}.jpg" alt="${f.t} 화면" loading="eager"><span class="n">${i + 1}</span></span>
         <span class="tx"><span class="h">${f.t}</span><span class="p">${f.d}</span><span class="go">화면에서 보기 →</span></span></button>`).join('')}</div>
       <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료이며, 눌러 본 내용은 새로고침하면 처음으로 돌아갑니다.</small>
