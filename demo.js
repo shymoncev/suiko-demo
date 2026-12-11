@@ -369,7 +369,7 @@
     w.id = 'demoIntro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'diTitle');
     w.innerHTML = `<div class="sheet">
       <div class="brand"><img src="icons/icon-192.png" alt=""><span>SUIKO</span></div>
-      <h1 id="diTitle">대학 행정 담당자 한 명을 위한 AI 업무 비서</h1>
+      <h1 id="diTitle">대학 행정 담당자 한&nbsp;명을 위한 AI&nbsp;업무 비서</h1>
       <p class="lead">반복되는 행정 업무를 말로 맡기면, 수이코가 업무 폴더·엑셀·학칙 원문을 직접 다뤄 끝까지 처리합니다. 담당자는 이 한 화면에서 결과와 <b>확인이 필요한 것</b>만 보고 승인합니다. 실제 업무에 쓰고 있는 도구를 공개용으로 옮긴 시연판입니다.</p>
       <ol>${FEATURES.map((f, i) => `<li><h2>${f.t}</h2><p>${f.d}</p><p class="ex">${f.ex}</p><button type="button" data-i="${i}">열어 보기</button></li>`).join('')}</ol>
       <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료입니다.<br>눌러 본 내용은 새로고침하면 처음 상태로 돌아갑니다.</small><button type="button" class="start">직접 둘러보기</button></div></div>`;
