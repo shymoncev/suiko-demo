@@ -319,20 +319,20 @@
   // ── 시연판 소개(처음 한 번): 채용 담당자가 한눈에 보도록 기능 4개를 실제 화면 사진으로 + 기능별 안내 말풍선 ──
   const isPhone = () => innerWidth < 1024;
   const FEATURES = [
-    { k: 'chat', t: '말로 지시하면 끝까지 처리', d: '채팅에 할 일을 적으면 AI가 서류를 읽고 엑셀을 채운 뒤, 결과와 확인할 점만 짧게 보고합니다.',
+    { k: 'chat', t: 'SUIKO에게 직접 업무 지시하기', d: '채팅에 할 일을 적으면 AI가 서류를 읽고 엑셀을 채운 뒤, 결과와 확인할 점만 짧게 보고합니다.',
       tip: '수이코가 실습비 서류 검토와 엑셀 기입을 마치고 보고한 대화입니다. 결과 표, 사람이 확인할 2건, 만든 파일 순서로 정리합니다. 입력창에 예시 지시를 넣어 두었으니 [보내기]를 눌러 보세요.',
       go: () => {
         if (isPhone()) document.getElementById('dash')?.classList.remove('open');
         const ta = document.querySelector('textarea'); if (ta) { ta.value = '다음 주 일정이랑 마감되는 할 일 정리해 줘'; ta.dispatchEvent(new Event('input', { bubbles: true })); }
         return document.getElementById('thread')?.parentElement; } },
-    { k: 'cap', t: '예산 지출 서류 자동 검토', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.',
+    { k: 'cap', t: '자동 서류 검토 및 결의서 만들기', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.',
       tip: '캡스톤디자인 교과목 예산(실습비·멘토비) 화면입니다. 잔액이 자동으로 계산되고, 서류끼리 금액이 맞지 않는 곳은 "확인 필요"로 따로 모아 줍니다. 위쪽 [지출결의 진행하기]에 아무 PDF나 끌어다 놓아 보세요.',
       go: () => { openTab('cap'); const k = document.getElementById('capKpis'); k?.scrollIntoView({ block: 'nearest' }); return k; } },
-    { k: 'work', t: '학칙·학사일정을 한 화면에', d: '학칙 원문을 조항 단위로 바로 찾고, 학사일정 달력과 매월 반복 업무를 자동으로 챙깁니다.',
+    { k: 'work', t: '업무일정 조회하기', d: '학칙 원문을 조항 단위로 바로 찾고, 학사일정 달력과 매월 반복 업무를 자동으로 챙깁니다.',
       tip: '"군휴학"처럼 현장에서 쓰는 말로 찾아도 규정상 용어("입대휴학") 조항까지 찾아 줍니다. 아래로 내리면 학사일정 달력과 업무 체크리스트가 있습니다.',
       go: () => { openTab('work'); const q = document.getElementById('rsQ'); if (q) { q.value = '군휴학'; q.dispatchEvent(new Event('input', { bubbles: true })); }
         const c = document.getElementById('wkRules'); c?.scrollIntoView({ block: 'start' }); return c; } },
-    { k: 'office', t: '자동 작업 현황판', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
+    { k: 'office', t: '업무 현황 조회 사무실', d: '공지 확인·서류 분류·백업처럼 저절로 돌아가는 작업들을 픽셀 사무실의 직원으로 보여 줍니다.',
       tip: '자동으로 돌아가는 작업 하나하나를 직원으로 그렸습니다. 누가 일하는 중이고 어디에 확인할 것이 있는지 한눈에 보입니다. 직원을 누르면 맡은 일과 최근 기록이 나옵니다.',
       go: () => { openTab('office'); return document.getElementById('ofMap'); } },
   ];
@@ -461,8 +461,7 @@
     b.innerHTML = '<span><b>시연판</b> · 가상 자료</span><button type="button">기능 소개</button>';
     b.querySelector('button').onclick = intro;
     document.body.appendChild(b);
-    let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch {}
-    if (!seen) setTimeout(intro, 300);
+    setTimeout(intro, 300);                         // 열 때마다 항상 기능 소개부터 (대표님 지시 12-11)
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge();
 })();
