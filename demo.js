@@ -327,7 +327,7 @@
         return document.getElementById('thread')?.parentElement; } },
     { k: 'cap', t: '자동 서류 검토 및 결의서 만들기', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.',
       tip: '캡스톤디자인 교과목 예산(실습비·멘토비) 화면입니다. 잔액이 자동으로 계산되고, 서류끼리 금액이 맞지 않는 곳은 "확인 필요"로 따로 모아 줍니다. 위쪽 [지출결의 진행하기]에 아무 PDF나 끌어다 놓아 보세요.',
-      go: () => { openTab('cap'); const k = document.getElementById('capKpis'); k?.scrollIntoView({ block: 'nearest' }); return k; } },
+      go: () => { openTab('cap'); const k = document.getElementById('capKpis'); k?.scrollIntoView({ block: 'nearest' }); if (k) setTimeout(() => countUp(k), 450); return k; } },
     { k: 'work', t: '업무일정 조회하기', d: '학사일정 달력과 매월 반복 업무를 한눈에 보고, 달력에 말로 물어 일정을 찾습니다. 학칙 조항 검색도 함께 됩니다.',
       tip: '학사일정 달력과 내 업무 일정이 한 화면에 있습니다. 위 입력칸에 "기말고사 언제야?"를 넣어 두었으니 [묻기]를 눌러 보세요. 위쪽 학칙 검색은 "군휴학"처럼 현장 말로 찾아도 규정 조항까지 찾아 줍니다.',
       go: () => { openTab('work'); const q = document.getElementById('caQ'); if (q) q.value = '기말고사 언제야?';
@@ -386,8 +386,40 @@
 #demoTip .x{background:transparent;color:inherit;opacity:.7}
 #demoTip .nx{background:var(--blue,#3182f6);color:#fff}
 @keyframes diFade{from{opacity:0}}@keyframes diRise{from{opacity:0;transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){#demoIntro,#demoIntro .sheet,#demoTip{animation:none}#demoRing{transition:none}}`;
+/* 등장 움직임: 2초 안에 끝 */
+#demoIntro h1 em .ch{display:inline-block;transform-origin:50% 100%;animation:diFlip .55s cubic-bezier(.2,1.4,.4,1) calc(.12s + var(--d)) both}
+#demoIntro h1 .hl{background:linear-gradient(transparent 62%,rgba(49,130,246,.22) 62%,rgba(49,130,246,.22) 92%,transparent 92%) no-repeat 0 0/0% 100%;animation:diSweep .7s cubic-bezier(.65,0,.35,1) .75s forwards}
+#demoIntro h1 .rest{animation:diRise .5s cubic-bezier(.16,1,.3,1) .3s both}
+#demoIntro .lead{animation:diRise .5s cubic-bezier(.16,1,.3,1) .45s both}
+#demoIntro .f{animation:diRise .6s cubic-bezier(.16,1,.3,1) calc(.6s + var(--d)) backwards}
+#demoIntro .f .pic img{animation:diKb 9s ease-out calc(.6s + var(--d)) both}
+#demoIntro .f .n{animation:diPop .4s cubic-bezier(.2,1.5,.4,1) calc(.9s + var(--d)) both}
+#demoIntro .foot{animation:diRise .5s cubic-bezier(.16,1,.3,1) 1.25s both}
+#demoIntro .tour{animation:diPulse 1.8s ease-in-out 1.9s 3}
+#demoRing::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--blue,#3182f6);animation:diRing 1.4s ease-out .3s 2}
+@keyframes diFlip{from{opacity:0;transform:perspective(400px) rotateX(-90deg)}}
+@keyframes diSweep{to{background-size:100% 100%}}
+@keyframes diKb{from{transform:scale(1.08)}}
+@keyframes diPop{from{opacity:0;transform:scale(.4)}}
+@keyframes diPulse{0%,100%{box-shadow:0 0 0 0 rgba(49,130,246,.45)}60%{box-shadow:0 0 0 10px rgba(49,130,246,0)}}
+@keyframes diRing{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#demoIntro,#demoIntro *,#demoTip,#demoRing::after{animation:none!important}#demoIntro h1 .hl{background-size:100% 100%}#demoRing{transition:none}}`;
 
+  // 2단계: 잔액 숫자는 0부터 세고 막대는 0부터 차오름 (끝나면 원래 글자 그대로)
+  function countUp(box) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.querySelectorAll('.v').forEach(v => {
+      const fin = v.textContent, m = fin.match(/[\d,]+/); if (!m || !fin.includes('원')) return;
+      const n = +m[0].replace(/,/g, ''); if (!n) return;
+      const t0 = performance.now(), D = 1100;
+      const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        v.textContent = k < 1 ? fin.replace(m[0], Math.round(n * e).toLocaleString('ko-KR')) : fin; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    box.querySelectorAll('.meter i').forEach(i => { const w = i.style.width; i.style.transition = 'none'; i.style.width = '0';
+      i.getBoundingClientRect(); i.style.transition = 'width 1.1s cubic-bezier(.16,1,.3,1)'; i.style.width = w;
+      setTimeout(() => { i.style.transition = ''; }, 1200); });
+  }
   // 기능 안내 말풍선: 해당 화면으로 옮긴 뒤 그 부분을 테두리로 강조하고 설명 + [다음 기능]
   let tipAt = -1;
   function endTip() { document.getElementById('demoRing')?.remove(); document.getElementById('demoTip')?.remove(); tipAt = -1; removeEventListener('resize', place); }
@@ -433,9 +465,9 @@
     w.id = 'demoIntro'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'diTitle');
     w.innerHTML = `<div class="sheet">
       <header><img src="icons/icon-192.png" alt="SUIKO">
-        <h1 id="diTitle"><em>SUIKO</em> — 반복되는 업무를 대신 처리하는 AI&nbsp;업무&nbsp;비서</h1>
+        <h1 id="diTitle" aria-label="SUIKO — 반복되는 업무를 대신 처리하는 AI 업무 비서"><em aria-hidden="true">${[...'SUIKO'].map((c, j) => `<span class="ch" style="--d:${j * .06}s">${c}</span>`).join('')}</em><span class="rest" aria-hidden="true"> — <span class="hl">반복되는 업무를</span> 대신 처리하는 AI&nbsp;업무&nbsp;비서</span></h1>
         <p class="lead">대학 행정 담당자가 직접 기획해 실제 업무에 쓰고 있는 도구입니다. 담당자는 결과와 확인할 점만 보고 승인합니다.</p></header>
-      <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}">
+      <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}" style="--d:${i * .12}s">
         <span class="pic"><img src="shots/${f.k}.jpg" alt="${f.t} 화면" loading="eager"><span class="n">${i + 1}</span></span>
         <span class="tx"><span class="h">${f.t}</span><span class="p">${f.d}</span><span class="go">화면에서 보기 →</span></span></button>`).join('')}</div>
       <div class="foot"><small>학과·교수·학생·금액·파일은 모두 가상 자료이며, 눌러 본 내용은 새로고침하면 처음으로 돌아갑니다.</small>
