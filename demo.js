@@ -434,7 +434,7 @@
     w.innerHTML = `<div class="sheet">
       <header><img src="icons/icon-192.png" alt="SUIKO">
         <h1 id="diTitle"><em>SUIKO</em> — 반복되는 업무를 대신 처리하는 AI&nbsp;업무&nbsp;비서</h1>
-        <p class="lead">대학 행정 담당자가 직접 기획해 실제 업무에 쓰고 있는 도구입니다. 반복 행정은 AI가 처리하고, 담당자는 결과와 확인할 점만 보고 승인합니다.</p></header>
+        <p class="lead">대학 행정 담당자가 직접 기획해 실제 업무에 쓰고 있는 도구입니다. 담당자는 결과와 확인할 점만 보고 승인합니다.</p></header>
       <div class="grid">${FEATURES.map((f, i) => `<button type="button" class="f" data-i="${i}">
         <span class="pic"><img src="shots/${f.k}.jpg" alt="${f.t} 화면" loading="eager"><span class="n">${i + 1}</span></span>
         <span class="tx"><span class="h">${f.t}</span><span class="p">${f.d}</span><span class="go">화면에서 보기 →</span></span></button>`).join('')}</div>
