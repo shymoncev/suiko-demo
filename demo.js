@@ -457,7 +457,7 @@
  #demoIntro .grid{grid-template-columns:1fr 1fr;gap:10px}#demoIntro .f .pic{aspect-ratio:4/3}#demoIntro .f .tx{padding:10px 12px 12px}#demoIntro .f .h{font-size:14.5px}#demoIntro .f .p{display:none}
  #demoIntro .foot{flex-direction:column;align-items:stretch;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:16px -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg,#fff);border-top:1px solid var(--line-strong,#e5e8eb)}#demoIntro .foot small{order:2}#demoIntro .acts{flex-direction:column-reverse}#demoIntro .acts button{width:100%}}
 /* 안내 1단계: 안내 창이 카드를 가리지 않게 카드 묶음을 왼쪽으로 */
-@media (min-width:1024px){body.cap-mode.cap-home:has(#demoTip) #capNav{margin:auto 372px auto auto!important}}
+@media (min-width:1024px){body.cap-mode.cap-home:has(#demoTip) #capNav{margin:auto 372px auto auto!important;max-width:min(1080px,calc(100% - 372px))!important}}
 #demoRing{position:fixed;z-index:9500;pointer-events:none;border-radius:20px;box-shadow:0 0 0 3px var(--blue,#3182f6),0 0 0 9999px rgba(15,23,35,.38);transition:all .35s cubic-bezier(.16,1,.3,1)}
 #demoTip{position:fixed;z-index:9600;width:min(340px,calc(100vw - 24px));box-sizing:border-box;word-break:keep-all;background:var(--bg,#fff);color:var(--text,#191f28);border-radius:24px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(2,32,71,.18),0 2px 8px rgba(2,32,71,.06);animation:diRise .3s cubic-bezier(.16,1,.3,1)}
 :root[data-theme="dark"] #demoTip{background:#25252c;box-shadow:0 12px 40px rgba(0,0,0,.5)}
