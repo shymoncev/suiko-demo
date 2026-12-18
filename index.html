@@ -16,8 +16,8 @@
 <meta name="application-name" content="수이코">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
-<script src="fixtures.js?v=8683599b"></script>
-<script src="demo.js?v=8683599b"></script>
+<script src="fixtures.js?v=625b5327"></script>
+<script src="demo.js?v=625b5327"></script>
 <script>try { if (localStorage.getItem('suiko.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 <style>
 /* ───── 색상 — 토스증권 웹 라이트 톤으로 고정 (컴퓨터가 다크 모드여도 항상 흰 화면) ───── */
@@ -564,7 +564,6 @@ button { cursor: pointer; }
   body.cap-mode { grid-template-columns: 248px minmax(0, 1fr) !important; }
   body.cap-mode .main, body.cap-mode #splitV { display: none !important; }
 }
-@media (min-width: 1024px) and (max-width: 1399px) { body.cap-mode { grid-template-columns: minmax(0, 1fr) !important; } }
 .cap-work { margin-bottom: 12px; }
 #capPane [hidden] { display: none !important; }
 /* 캡스톤 기능 탭 3개 */
@@ -1169,6 +1168,53 @@ textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflo
   .dash-tabs, .dash-close, .dash-only { display: none !important; }
 }
 </style>
+<style>
+/* 캡스톤: 첫 화면은 카드 4개만, 업무를 고르면 왼쪽 칸이 캡스톤 메뉴가 됨 */
+.cap-homebtn { border: 0; background: var(--panel); color: var(--text-2); border-radius: 999px; height: 34px; padding: 0 14px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.cap-homebtn:hover { background: var(--panel-2); }
+body.cap-mode.cap-home .cap-homebtn { display: none; }
+body.cap-mode.cap-home #capPane > :not(#capNavSlot):not(#capNav):not(.cap-toast) { display: none !important; }
+body.cap-mode.cap-home #capTabs { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 30vh, 270px); gap: clamp(12px, 2.4vw, 34px);
+  margin: 0; }
+/* 카드 묶음을 제목 줄 아래 남은 높이의 한가운데에 */
+body.cap-mode.cap-home #capPane { display: flex !important; flex-direction: column; }
+body.cap-mode.cap-home #capNav { width: 100%; max-width: 1080px; margin: auto; flex: none; }
+@media (min-width: 1024px) { body.cap-mode.cap-home #capPane { padding-bottom: 4px !important; } }
+@media (max-width: 1023px) {
+  body.cap-mode.cap-home #dash { padding-bottom: calc(74px + env(safe-area-inset-bottom)) !important; }
+  body.cap-mode.cap-home #dash.open { display: flex; flex-direction: column; }
+  body.cap-mode.cap-home #capPane { padding-bottom: 0 !important; flex: 1 0 auto !important; }
+  body.cap-mode.cap-home #capTabs { grid-auto-rows: clamp(150px, 26vh, 240px); }
+}
+body.cap-mode.cap-home #capTabs button { flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; padding: 18px;
+  background: var(--panel); border-radius: 24px; box-shadow: none; transition: translate .2s, background .15s; }
+:root:not([data-theme="dark"]) body.cap-mode.cap-home #capTabs button { background: #fff; }
+body.cap-mode.cap-home #capTabs button:hover { translate: 0 -4px; box-shadow: inset 0 0 0 2px var(--blue); }
+body.cap-mode.cap-home #capTabs .ic { font-size: clamp(34px, 4vw, 52px); }
+body.cap-mode.cap-home #capTabs .tt { flex: none; align-items: center; gap: 6px; }
+body.cap-mode.cap-home #capTabs .tt b { font-size: clamp(15px, 1.6vw, 22px); color: var(--text); }
+body.cap-mode.cap-home #capTabs .tt small { display: block; font-size: 13.5px; white-space: normal; word-break: keep-all; }
+body.cap-mode.cap-home #capTabs .bd { position: absolute; top: 14px; right: 14px; }
+@media (min-width: 1024px) {
+  body.cap-mode.cap-home { grid-template-columns: minmax(0, 1fr) !important; }
+  body.cap-mode.cap-home .side { display: none !important; }
+  body.cap-mode .side { position: static; transform: none; width: auto; box-shadow: none; padding-top: var(--safe-top); }
+  body.cap-mode .side > .new-btn, body.cap-mode .side > .side-label, body.cap-mode .side > .conv-list { display: none; }
+  body.cap-mode .side > .cap-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 12px; }
+  .side .cap-homebtn { width: 100%; margin-bottom: 14px; }
+  .side #capTabs { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+  .side #capTabs button { flex-direction: row; align-items: center; text-align: left; gap: 10px; padding: 12px; border-radius: 14px; background: transparent; box-shadow: none; }
+  .side #capTabs button:hover { background: var(--panel); }
+  .side #capTabs button.on { background: var(--blue-soft); }
+  .side #capTabs .ic { font-size: 19px; }
+  .side #capTabs .tt b { font-size: 14px; }
+  .side #capTabs .tt small { display: block; font-size: 12px; white-space: normal; word-break: keep-all; }
+  .side #capTabs button { flex-wrap: wrap; row-gap: 6px; }
+  .side #capTabs .tt { flex: 1 1 calc(100% - 40px); }
+  .side #capTabs .bd { position: static; margin-left: 33px; white-space: normal; }
+}
+body:not(.cap-mode) .side > .cap-nav { display: none; }
+</style>
 </head>
 <body>
 <aside class="side" id="side">
@@ -1213,11 +1259,15 @@ textarea:placeholder-shown { white-space: nowrap; overflow: hidden; text-overflo
   <!-- 캡스톤디자인 업무: 실습비 현황 엑셀 + 학과 서류 폴더 + 지출결의 PDF (서버 /api/capstone ← capstone.py) -->
   <div class="pane cap-pane" id="capPane" hidden>
     <!-- 기능 탭 3개: 한 번에 한 기능만 보이게 (고른 탭은 브라우저가 기억) -->
+    <div id="capNavSlot"></div>
+    <div class="cap-nav" id="capNav">
+    <button type="button" class="cap-homebtn" id="capHomeBtn">← 업무 전체 보기</button>
     <div class="cap-tabs has-stat" id="capTabs" role="tablist" aria-label="캡스톤 업무 기능">
       <button role="tab" data-t="pay"><span class="ic">🧾</span><span class="tt"><b>지출결의 진행하기</b><small>서류 → 엑셀·결의 PDF</small></span><span class="bd" id="ctB-pay"></span></button>
       <button role="tab" data-t="sort"><span class="ic">📂</span><span class="tt"><b>지출 서류 정리</b><small>학과 서류 → 수업 폴더</small></span><span class="bd" id="ctB-sort"></span></button>
       <button role="tab" data-t="rpt"><span class="ic">📑</span><span class="tt"><b>과제결과보고서 정리</b><small>보고서 → 수업 폴더</small></span><span class="bd" id="ctB-rpt"></span></button>
       <button role="tab" data-t="stat"><span class="ic">📊</span><span class="tt"><b>통계</b><small>예산 집행·수강인원 추이</small></span><span class="bd"></span></button>
+    </div>
     </div>
     <div class="cap-kpis" id="capKpis" data-ct="pay"><div class="card"><div class="skeleton"></div></div></div>
     <div class="card cap-work" id="capReview" data-ct="pay"></div>
@@ -2667,12 +2717,14 @@ $('#capReport').addEventListener('change', async e => {
 // ───── 캡스톤 기능 탭 3개: 지출결의 진행하기 · 지출 서류 정리 · 과제결과보고서 정리 ─────
 let CAPTAB = (() => { try { return localStorage.getItem('suiko.capTab'); } catch { return null; } })();
 if (!['pay', 'sort', 'rpt', 'stat'].includes(CAPTAB)) CAPTAB = 'pay';
-function setCapTab(t) {
+function setCapTab(t, stay) {
+  if (!stay) document.body.classList.remove('cap-home');   // 업무를 고르면 선택 카드 화면에서 나감
   CAPTAB = t; try { localStorage.setItem('suiko.capTab', t); } catch {}
   document.querySelectorAll('#capPane [data-ct]').forEach(el => { el.hidden = !el.dataset.ct.split(' ').includes(t); });
   document.querySelectorAll('#capTabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   if (t === 'rpt') loadRptStat();
   if (t === 'stat') { if (ST.d) renderStats(); loadStats(); }
+  capPlace();
 }
 function capTabBadges() {
   const set = (k, txt, red) => { const e = $('#ctB-' + k); if (e) { e.textContent = txt || ''; e.classList.toggle('red', !!red); } };
@@ -2685,7 +2737,44 @@ function capTabBadges() {
     set(k, n ? `확인 ${n}` : o.busy ? '정리 중' : '', n > 0);
   }
 }
-$('#capTabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) setCapTab(b.dataset.t); });
+$('#capTabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-t]'); if (!b) return;
+  if (document.body.classList.contains('cap-home')) capFly(() => setCapTab(b.dataset.t)); else setCapTab(b.dataset.t);
+});
+// ───── 캡스톤 첫 화면(카드 4개) ↔ 업무 화면(왼쪽 메뉴) ─────
+const CAPWIDE = matchMedia('(min-width: 1024px)');
+function capPlace() {   // 컴퓨터에서 업무를 고른 뒤에만 메뉴를 왼쪽 칸에 둠
+  const nav = $('#capNav'), side = CAPWIDE.matches && !document.body.classList.contains('cap-home');
+  if (side) { if (nav.parentNode.id !== 'side') $('#side').insertBefore(nav, $('#side .side-foot')); }
+  else if (nav.previousElementSibling?.id !== 'capNavSlot') $('#capNavSlot').after(nav);
+}
+CAPWIDE.addEventListener('change', capPlace);
+function capFly(change) {   // 카드 4개가 새 자리까지 날아감
+  const btns = () => [...document.querySelectorAll('#capTabs button[data-t]:not([hidden])')];
+  const from = new Map(btns().map(b => [b.dataset.t, b.getBoundingClientRect()]));
+  change();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return;
+  document.querySelectorAll('.cap-fly').forEach(x => x.remove());
+  for (const b of btns()) {
+    const a = from.get(b.dataset.t), z = b.getBoundingClientRect();
+    if (!a || !a.width || !z.width) continue;
+    const box = document.createElement('div'), g = b.cloneNode(true);
+    box.className = 'cap-tabs cap-fly'; box.setAttribute('aria-hidden', 'true');
+    g.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    const px = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    Object.assign(g.style, px(z), { position: 'fixed', margin: '0', zIndex: 60, pointerEvents: 'none', overflow: 'hidden' });
+    box.appendChild(g); document.body.appendChild(box);
+    b.style.visibility = 'hidden';
+    const done = () => { box.remove(); b.style.visibility = ''; };
+    const an = g.animate([px(a), px(z)], { duration: 480, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' });
+    an.onfinish = done; an.oncancel = done;
+  }
+}
+function capHome(animate) {
+  const go = () => { document.body.classList.add('cap-home'); capPlace(); $('#dash').scrollTop = 0; };
+  if (animate) capFly(go); else go();
+}
+$('#capHomeBtn').addEventListener('click', () => capHome(true));
 // ───── [통계] 예산 집행 · 학과별 지출 비중 · 수강인원과 연도 추이 ─────
 const ST = { d: null, json: '', slot: {}, kind: 'practice', year: null, term: '2026-2', sem: 'all', pick: null, busy: false };
 const stBtn = () => $('#capTabs button[data-t="stat"]');
@@ -2703,7 +2792,7 @@ async function loadStats() {
       ST.d = j; stBtn().hidden = false; $('#capTabs').classList.add('has-stat');
       const json = JSON.stringify(j); if (json !== ST.json) { ST.json = json; renderStats(); try { localStorage.setItem('suiko.stData', json); } catch {} }
     } else if (!ST.d && (r.ok || r.status === 404)) {   // 통계 주소가 없다는 답일 때만 감춤
-      stBtn().hidden = true; $('#capTabs').classList.remove('has-stat'); if (CAPTAB === 'stat') setCapTab('pay');
+      stBtn().hidden = true; $('#capTabs').classList.remove('has-stat'); if (CAPTAB === 'stat') setCapTab('pay', true);
     } else if (!r.ok) stRetry();
   } catch { stRetry(); }
   ST.busy = false;
@@ -2932,7 +3021,7 @@ try {
   const json = localStorage.getItem('suiko.stData'), j = json && JSON.parse(json);
   if (j && j.spend && j.enroll) { ST.d = j; ST.json = json; stBtn().hidden = false; $('#capTabs').classList.add('has-stat'); if (CAPTAB !== 'stat') renderStats(); }
 } catch { ST.d = null; ST.json = ''; }
-setCapTab(CAPTAB);
+setCapTab(CAPTAB, true);
 if (CAPTAB !== 'stat') loadStats();          // 캡스톤을 누르기 전에 미리 읽어 둠
 
 async function loadCap() {
@@ -2950,7 +3039,9 @@ function setTab(t) {
   $('#dash').classList.toggle('tab-work', work); $('#workPane').hidden = !work;
   $('#dash').classList.toggle('tab-office', office); $('#officePane').hidden = !office;
   if (window.ofShow) ofShow(office);
+  const again = cap && document.body.classList.contains('cap-mode') && !document.body.classList.contains('cap-home');
   document.body.classList.toggle('cap-mode', cap);
+  if (cap) capHome(again); else capPlace();   // 캡스톤을 누르면 항상 카드 선택 화면부터
   document.querySelectorAll('.dash-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   try { localStorage.setItem('suiko.dashTab', t); } catch {}
   if (cap) loadCap(); else if (work) loadWork(); else window.fitDash && fitDash();
@@ -4309,6 +4400,7 @@ html.vt *, html.vt { transition: none !important; }
   const px = r => ({ left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px' });
   document.addEventListener('click', e => {
     const g = e.target.closest(GROUPS); if (!g || off()) return;
+    if (g.id === 'capTabs' && document.body.classList.contains('cap-home')) return;   // 첫 화면은 capFly 가 담당
     const prev = active(g); if (!prev || !shown(prev)) return;
     const from = box(prev, g), sel = locate(g);
     requestAnimationFrame(() => {
@@ -4395,7 +4487,7 @@ html.vt *, html.vt { transition: none !important; }
   }).observe(dash, { attributes: true, attributeFilter: ['class'] });
   document.getElementById('capTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-t]');
-    if (b && !b.classList.contains('on')) requestAnimationFrame(() => enter(false));
+    if (b && (!b.classList.contains('on') || document.body.classList.contains('cap-home'))) requestAnimationFrame(() => enter(false));
   }, true);
 
   // 화면 자료는 나중에 도착하므로: 새로 그려진 카드·숫자도 이어서 움직인다

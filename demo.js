@@ -326,7 +326,10 @@
   const $id = id => document.getElementById(id);
   const fill = (id, v) => { const e = $id(id); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); } };
   const chat = () => { if (isPhone()) $id('dash')?.classList.remove('open'); };
-  const cap = t => { openTab('cap'); window.setCapTab?.(t); };
+  const cap = t => {   // 캡스톤 화면이 이미 열려 있으면 카드 첫 화면을 거치지 않고 바로 그 업무로
+    if (!document.body.classList.contains('cap-mode')) openTab('cap'); else $id('dash')?.classList.add('open');
+    window.setCapTab?.(t);
+  };
   // 소개 카드 그림 (직접 그린 SVG): 그림만 보고 어떤 일인지 떠올릴 수 있게
   const svg = (id, c1, c2, body) => `<svg viewBox="0 0 320 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><filter id="${id}s" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#0b2b5c" flood-opacity=".2"/></filter></defs><rect width="320" height="240" fill="url(#${id})"/>${body.replace(/SH/g, `filter="url(#${id}s)"`)}</svg>`;
   const star = (x, y, r, c) => `<path d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${c}"/>`;
@@ -382,11 +385,13 @@
       { h: '[보내기] 누르기', p: '강조된 [보내기]를 눌러 보세요. 수이코가 진행 상황을 보여 주며 답합니다.', go: () => { chat(); return $id('sendBtn'); } },
       { h: '결과와 확인할 점 보기', p: '답변은 결과, 사람이 확인할 점, 만든 파일 순서로 정리됩니다. 담당자는 확인할 점만 처리합니다.', go: () => { chat(); return $id('scroll'); } },
     ] },
-    { k: 'cap', t: '자동 서류 검토 및 결의서 만들기', d: '학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 7단계로 진행합니다.', steps: [
-      { h: '받은 서류 넣기', p: '학과가 보낸 PDF·한글 파일을 끌어다 놓으면 내용을 읽어 수업별 폴더로 옮깁니다.', go: () => { cap('sort'); return $id('capSort'); } },
+    { k: 'cap', t: '자동 서류 검토 및 결의서 만들기', d: '업무 카드를 골라 들어가면, 학과가 보낸 지출 서류를 AI가 검토해 현황 엑셀 기입과 결재 서류 묶음까지 진행합니다.', steps: [
+      { h: '업무 고르기', p: '캡스톤을 열면 업무 카드 4개가 먼저 나옵니다. 지출결의, 서류 정리, 결과보고서, 통계 중에서 고릅니다.', go: () => { openTab('cap'); return $id('capTabs'); } },
+      { h: '받은 서류 넣기', get p() { return (isPhone() ? '고른 뒤에는 위쪽 메뉴로 업무를 바꿉니다. ' : '고른 뒤에는 카드가 왼쪽 메뉴로 옮겨가 바로 다른 업무로 바꿀 수 있습니다. ') + '학과가 보낸 PDF·한글 파일을 끌어다 놓으면 내용을 읽어 수업별 폴더로 옮깁니다.'; }, go: () => { cap('sort'); return $id('capSort'); } },
       { h: '지출결의 진행하기', p: '[지출결의 진행하기]를 누르고 회차·학과·서류를 고르면 서류 대조, 엑셀 기입, PDF 묶음까지 이어서 진행합니다.', go: () => { cap('pay'); return $id('capWork'); } },
       { h: '잔액 확인하기', p: '기입이 끝나면 실습비·멘토비 잔액이 자동으로 계산됩니다.', go: () => { cap('pay'); const k = $id('capKpis'); if (k) setTimeout(() => countUp(k), 450); return k; } },
       { h: '결재 상태 관리하기', p: '건별로 결재 전·결재 중·완료 상태를 관리하고 내역을 확인합니다.', go: () => { cap('pay'); return $id('capLedger'); } },
+      { h: '통계 보기', get p() { return '예산 집행, 학과별 지출 비중, 수강인원 추이를 그래프로 봅니다. ' + (isPhone() ? '' : '왼쪽 위 [업무 전체 보기]를 누르면 카드 화면으로 돌아갑니다.'); }, go: () => { cap('stat'); return $id('stBudget'); } },
     ] },
     { k: 'work', t: '업무일정 조회하기', d: '학사일정 달력과 매월 반복 업무를 한눈에 보고, 달력에 말로 물어 일정을 찾습니다. 학칙 조항 검색도 함께 됩니다.', steps: [
       { h: '달력에서 일정 보기', p: '학사일정과 내 업무 일정이 한 달력에 모입니다. 날짜를 누르면 그날 일정을 볼 수 있습니다.', go: () => { openTab('work'); return $id('wkCalCard'); } },
@@ -500,7 +505,7 @@
       i.getBoundingClientRect(); i.style.transition = 'width 1.1s cubic-bezier(.16,1,.3,1)'; i.style.width = w;
       setTimeout(() => { i.style.transition = ''; }, 1200); });
   }
-  // 사용 체험 안내: 기능마다 4단계. 해당 화면으로 옮겨 그 부분을 테두리로 강조하고, 화면은 그대로 눌러 볼 수 있다
+  // 사용 체험 안내: 기능마다 4~6단계. 해당 화면으로 옮겨 그 부분을 테두리로 강조하고, 화면은 그대로 눌러 볼 수 있다
   let tipOn = false, tipTimer = 0;
   function endTip() { $id('demoRing')?.remove(); $id('demoTip')?.remove(); tipOn = false; clearInterval(tipTimer); removeEventListener('resize', place); }
   function place() {
