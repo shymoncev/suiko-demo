@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="수이코">
 <meta name="application-name" content="수이코">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#ffffff">
-<script src="fixtures.js?v=f04b9b0f"></script>
-<script src="demo.js?v=f04b9b0f"></script>
+<meta name="theme-color" content="#17171c">
+<script src="fixtures.js?v=8f3f56d1"></script>
+<script src="demo.js?v=8f3f56d1"></script>
 <script>try { if (localStorage.getItem('suiko.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 <style>
 /* ───── 색상 — 토스증권 웹 라이트 톤으로 고정 (컴퓨터가 다크 모드여도 항상 흰 화면) ───── */
@@ -3545,7 +3545,7 @@ async function start() {
     if (t === 'dark') root.dataset.theme = 'dark'; else delete root.dataset.theme;
     const next = t === 'dark' ? '라이트 모드' : '다크 모드';
     btns.forEach(b => { b.dataset.tip = next; b.setAttribute('aria-label', next); });
-    if (meta) meta.content = t === 'dark' ? '#17171c' : '#ffffff';
+    /* 상단 제목줄은 테마와 관계없이 검은색 고정 */
   };
   apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
   btns.forEach(b => b.addEventListener('click', () => {
