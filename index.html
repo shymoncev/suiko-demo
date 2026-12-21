@@ -16,8 +16,8 @@
 <meta name="application-name" content="수이코">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
-<script src="fixtures.js?v=08da7377"></script>
-<script src="demo.js?v=08da7377"></script>
+<script src="fixtures.js?v=a2136661"></script>
+<script src="demo.js?v=a2136661"></script>
 <script>try { if (localStorage.getItem('suiko.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 <style>
 /* ───── 색상 — 토스증권 웹 라이트 톤으로 고정 (컴퓨터가 다크 모드여도 항상 흰 화면) ───── */
@@ -1226,15 +1226,22 @@ body:not(.cap-mode) .side > .cap-nav { display: none; }
 </aside>
 <div class="scrim" id="scrim"></div>
 
+<!-- 세로 아이콘 막대: 업무보드·캡스톤·사무실·증시날씨 + 밝기 전환 (마우스를 올리면 이름이 나옴, PC 전용) -->
+<nav class="dash-tabs rail" id="rail" role="tablist" aria-orientation="vertical" aria-label="화면 고르기">
+  <button role="tab" data-tab="work" data-tip="업무보드" aria-label="업무보드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button>
+  <button role="tab" data-tab="cap" data-tip="캡스톤" aria-label="캡스톤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14.5l2 2 4-4"/></svg></button>
+  <button role="tab" data-tab="office" data-tip="사무실" aria-label="사무실"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M10 20.5v-4h4v4"/></svg></button>
+  <button role="tab" data-tab="market" data-tip="증시·날씨" aria-label="증시·날씨" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7.5 15l3.5-4 3 2.5 5-6"/></svg></button>
+  <span class="rail-sep" aria-hidden="true"></span>
+  <button type="button" class="theme-btn" aria-label="다크 모드" data-tip="다크 모드"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+</nav>
+
 <section class="dash" id="dash" aria-label="오늘의 증시와 날씨">
   <div class="dash-head">
     <div class="grow"><h2 id="dashTitle">오늘의 증시</h2><div class="sub" id="dashAt">불러오는 중…</div>
       <h2 class="cap-only">캡스톤디자인 업무</h2><div class="sub cap-only" id="capAt">불러오는 중…</div>
       <h2 class="work-only">학사 업무보드</h2><div class="sub work-only" id="workAt">불러오는 중…</div>
       <h2 class="office-only">수이코 사무실</h2><div class="sub office-only" id="officeAt">출근 확인 중…</div></div>
-    <div class="dash-tabs" role="tablist">
-      <button role="tab" data-tab="work">업무보드</button><button role="tab" data-tab="cap">캡스톤</button><button role="tab" data-tab="office">사무실</button><button role="tab" data-tab="market" class="on">증시·날씨</button>
-    </div>
     <button class="dash-btn" id="dashRefresh" title="새로고침">↻ 새로고침</button>
     <button type="button" class="theme-btn" aria-label="다크 모드" data-tip="다크 모드"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
     <button class="dash-btn dash-close" id="dashClose" title="닫기" aria-label="닫기">✕</button>
@@ -4376,6 +4383,35 @@ a.nl:hover .nl-t { color: var(--blue); }
 </body>
 </html>
 
+<style>
+/* ───── 세로 아이콘 막대 (포트폴리오 방식): 파란 알약 + 선택은 흰 원 + 마우스 올리면 이름 ───── */
+nav.dash-tabs.rail { display: none; }
+@media (min-width: 1024px) {
+  nav.dash-tabs.rail { position: fixed; z-index: 8; left: 50%; top: 12px; translate: -50% 0; display: flex; flex-direction: row; align-items: center; gap: 6px;
+    padding: 8px 10px; border-radius: 999px; background: linear-gradient(90deg, #3182f6, #1b64da); box-shadow: 0 10px 28px rgba(27,100,218,.28); }
+  :root[data-theme="dark"] nav.dash-tabs.rail { background: linear-gradient(90deg, #2c2c35, #202027); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+  nav.dash-tabs.rail button, nav.dash-tabs.rail .theme-btn { position: relative; width: 42px; height: 42px; min-height: 0; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: none; color: rgba(255,255,255,.82); box-shadow: none; transition: background .2s, color .2s, transform .12s; }
+  nav.dash-tabs.rail button svg { width: 21px; height: 21px; }
+  nav.dash-tabs.rail button:hover:not(.on), nav.dash-tabs.rail .theme-btn:hover { background: rgba(255,255,255,.16); color: #fff; }
+  nav.dash-tabs.rail button:active { transform: scale(.92); }
+  nav.dash-tabs.rail button.on { background: #fff; color: #1b64da; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  :root[data-theme="dark"] nav.dash-tabs.rail button.on { background: #e4e4e5; color: #17171c; }
+  nav.dash-tabs.rail .rail-sep { width: 1px; height: 20px; margin: 0 3px; background: rgba(255,255,255,.28); }
+  nav.dash-tabs.rail button:focus-visible, nav.dash-tabs.rail .theme-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* 마우스를 올리면 오른쪽에 이름 */
+  nav.dash-tabs.rail button::after, nav.dash-tabs.rail .theme-btn::after { content: attr(data-tip); position: absolute; left: 50%; right: auto; bottom: auto; top: calc(100% + 12px); translate: -50% -4px;
+    padding: 5px 11px; border-radius: 8px; background: #191f28; color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; z-index: 9; }
+  :root[data-theme="dark"] nav.dash-tabs.rail button::after, :root[data-theme="dark"] nav.dash-tabs.rail .theme-btn::after { background: #e4e4e5; color: #17171c; }
+  @media (hover: hover) { nav.dash-tabs.rail button:hover::after, nav.dash-tabs.rail .theme-btn:hover::after { opacity: 1; translate: -50% 0; } }
+  /* 채팅 머리줄의 밝기 버튼은 막대로 옮겼음 */
+  .topbar .theme-btn { display: none; }
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  /* 머리줄 상자도 아래 카드들과 왼쪽·오른쪽 선을 맞춤 (튀어나오지 않게) */
+  .dash-head { margin: 0 20px; padding-left: 0; padding-right: 0; }
+}
+</style>
 <!-- 화면 움직임: 선택 알약이 늘어나며 이동, 화면 전환 때 차례로 등장, 숫자·막대·그래프 채우기, 테마 원형 전환 -->
 <style>
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
@@ -4423,6 +4459,8 @@ html.vt *, html.vt { transition: none !important; }
       const frames = [px(from)];
       if (Math.abs(to.t - from.t) < 2) { const l = Math.min(from.l, to.l);
         frames.push({ ...px({ l, t: to.t, w: Math.max(from.l + from.w, to.l + to.w) - l, h: to.h }), offset: .45 }); }
+      else if (Math.abs(to.l - from.l) < 2) { const t = Math.min(from.t, to.t);
+        frames.push({ ...px({ l: to.l, t, w: to.w, h: Math.max(from.t + from.h, to.t + to.h) - t }), offset: .45 }); }
       frames.push(px(to));
       const done = () => { ink.remove(); now.style.background = keep.bg; now.style.boxShadow = keep.sh; c.style.position = keep.pos; c.style.isolation = keep.iso;
         requestAnimationFrame(() => now.style.transition = ''); };
