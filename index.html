@@ -16,8 +16,8 @@
 <meta name="application-name" content="수이코">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17171c">
-<script src="fixtures.js?v=e97a1a23"></script>
-<script src="demo.js?v=e97a1a23"></script>
+<script src="fixtures.js?v=52f26ad1"></script>
+<script src="demo.js?v=52f26ad1"></script>
 <script>try { if (localStorage.getItem('suiko.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 <style>
 /* ───── 색상 — 토스증권 웹 라이트 톤으로 고정 (컴퓨터가 다크 모드여도 항상 흰 화면) ───── */
@@ -290,6 +290,11 @@ button { cursor: pointer; }
 .of-say[hidden] { display: none; }
 .of-say.alert { background: #ff5c5c; color: #fff; } .of-say.alert::after { border-top-color: #ff5c5c; }
 .of-man.zz .of-say { background: none; box-shadow: none; color: #b9c2d3; font-size: 12px; } .of-man.zz .of-say::after { display: none; }
+.of-man { touch-action: none; -webkit-user-select: none; user-select: none; }
+.of-man.held { cursor: grabbing; transition: none !important; }
+.of-man.held svg { translate: 0 -12px; filter: drop-shadow(0 12px 3px rgba(0,0,0,.35)); }
+.of-man.landing svg { animation: of-drop .5s ease-in; }
+@keyframes of-drop { 0% { translate: 0 -22px; } 45% { translate: 0 0; } 62% { translate: 0 -7px; } 78% { translate: 0 0; } 90% { translate: 0 -2px; } 100% { translate: 0 0; } }
 .of-man.sel::before { content: ""; position: absolute; left: -6px; right: -6px; bottom: -5px; height: 10px; border-radius: 50%; border: 2px solid #ffd84d; }
 .of-man:focus-visible { outline: 2px solid #ffd84d; outline-offset: 3px; border-radius: 4px; }
 .of-below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; margin-top: 12px; }
@@ -3843,7 +3848,8 @@ a.nl:hover .nl-t { color: var(--blue); }
       el.className = 'of-man'; el.tabIndex = 0; el.setAttribute('role', 'button');
       el.style.setProperty('--c', ROOMS.find(r => r.id === s.room).c);
       el.innerHTML = `<div class="of-say" hidden></div><div class="of-tag">${esc(s.name)}</div>${sprite(s.hair, s.shirt, s.girl)}`;
-      el.onclick = () => pick(s.id);
+      el.onclick = () => { if (S[s.id].moved) return; pick(s.id); };
+      drag(s.id, el);
       el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(s.id); } };
       const [x, y] = seat(s);
       S[s.id] = { el, x, y, state: '', line: '', facts: [] };
@@ -3853,6 +3859,44 @@ a.nl:hover .nl-t { color: var(--blue); }
     $('#ofOff').onclick = offWork;
     $('#ofRank').onclick = openRank;
     built = true; fit();
+  }
+  // 마우스·손가락으로 잡아서 옮기고 놓기: 잡으면 들어 올려지고, 놓으면 통통 튀며 떨어진다. 잠시 뒤 제 할 일(자리·휴게실)로 돌아간다
+  function drag(id, el) {
+    el.addEventListener('pointerdown', e => {
+      if ((e.pointerType === 'mouse' && e.button !== 0) || SHOW) return;
+      const p = S[id], sx = e.clientX, sy = e.clientY; let lifted = false;
+      const spot = ev => {
+        const k = $('#ofMap').clientWidth / W, r = $('#ofScene').getBoundingClientRect();
+        return [Math.max(12, Math.min(W - 12, (ev.clientX - r.left) / k)), Math.max(34, Math.min(H - 2, (ev.clientY - r.top) / k + 16))];
+      };
+      const move = ev => {
+        if (!lifted) {
+          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+          lifted = true; p.held = true; p.moved = true;
+          (p.q || []).forEach(clearTimeout); p.q = []; clearTimeout(p.t); clearTimeout(p.back);
+          el.classList.remove('walking', 'running', 'moving', 'landing'); el.classList.add('held');
+        }
+        const [x, y] = spot(ev);
+        if (Math.abs(x - p.x) > 1) el.classList.toggle('flip', x < p.x);
+        el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.zIndex = 900; p.x = x; p.y = y;
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        if (!lifted) return;
+        p.held = false; el.classList.remove('held'); el.style.zIndex = Math.round(p.y);
+        if (!reduce) { el.classList.add('landing'); setTimeout(() => el.classList.remove('landing'), 520); }
+        setTimeout(() => { p.moved = false; }, 60);
+        p.back = setTimeout(() => {          // 몇 초 뒤 원래 하던 대로: 일하는 중이면 자리로, 쉬는 중이면 휴게실로, 퇴근이면 소파로
+          if (p.held || SHOW) return;
+          const s = STAFF.find(x => x.id === id);
+          if (p.state === 'off') { const [x, y] = SOFA[STAFF.indexOf(s) % SOFA.length]; go(id, x, y); }
+          else if (p.state === 'idle') wander(id);
+          else { const [x, y] = seat(s); go(id, x, y); }
+        }, 5000);
+      };
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
   }
   const seat = s => [s.desk[0] - 6, s.desk[1] + 4];
   function place(id, x, y, dur, run) {
@@ -3867,6 +3911,7 @@ a.nl:hover .nl-t { color: var(--blue); }
   }
   function go(id, x, y, run) {
     const p = S[id];
+    if (p.held) return;                 // 손에 잡혀 있는 동안은 스스로 움직이지 않는다
     const dist = Math.hypot(x - p.x, y - p.y);
     if (dist < 2) return;
     // 벽을 뚫지 않도록: 방 안 ↔ 복도는 문(방 가운데 아래·위)을 거쳐 간다
