@@ -16,8 +16,8 @@
 <meta name="application-name" content="수이코">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#17171c">
-<script src="fixtures.js?v=7997ed3a"></script>
-<script src="demo.js?v=7997ed3a"></script>
+<script src="fixtures.js?v=f77f9cc5"></script>
+<script src="demo.js?v=f77f9cc5"></script>
 <script>try { if (localStorage.getItem('suiko.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 <style>
 /* ───── 색상 — 토스증권 웹 라이트 톤으로 고정 (컴퓨터가 다크 모드여도 항상 흰 화면) ───── */
@@ -4453,8 +4453,17 @@ nav.dash-tabs.rail { display: none; }
   .topbar .theme-btn { display: none; }
 }
 @media (min-width: 1024px) and (pointer: fine) {
-  /* 머리줄 상자도 아래 카드들과 왼쪽·오른쪽 선을 맞춤 (튀어나오지 않게) */
-  .dash-head { margin: 0 20px; padding-left: 0; padding-right: 0; }
+  /* 머리줄도 아래 카드와 같은 모양: 같은 바탕·모서리·안쪽 여백, 왼쪽·오른쪽 선 맞춤 */
+  .dash-head { margin: 12px 20px 8px; padding: 10px 12px 10px 20px; border-radius: var(--r-card); background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  nav.dash-tabs.rail { top: 20px; }   /* 머리줄 카드의 세로 가운데 */
+  /* 가운데 메뉴와 겹치지 않게: 부제목은 메뉴 앞에서 줄임표, 새로고침은 자리가 좁으면 동그란 아이콘만 */
+  .dash-head { container: head / inline-size; }
+  .dash-head .sub { max-width: calc(50vw - 432px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 1399px) { .dash-head .sub { max-width: calc(50vw - 184px); } }
+  @container head (max-width: 860px) {
+    #dashRefresh { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; font-size: 0; }
+    #dashRefresh::before { content: "↻"; font-size: 17px; line-height: 1; }
+  }
 }
 </style>
 <!-- 화면 움직임: 선택 알약이 늘어나며 이동, 화면 전환 때 차례로 등장, 숫자·막대·그래프 채우기, 테마 원형 전환 -->
